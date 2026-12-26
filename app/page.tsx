@@ -175,7 +175,7 @@ export default function Page() {
           <div className="copy">
             <Kicker id="ai" />
             <h2 id="ai-t"><Words text="~AI where it~ really helps" /></h2>
-            <p className="lead">We use AI to do real work, and we make it show its proof.</p>
+            <p className="lead">We put AI to real work and make it show its proof.</p>
             <ol className="beats">
               <Beat title={<>TieProof <em>Co-founded</em></>}>
                 Reads financial models, pitch decks and filings, finds every figure and flags each mismatch with the exact cell or slide. An answer without evidence is thrown out.
