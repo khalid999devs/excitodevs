@@ -11,21 +11,21 @@
 
 ## ExcitoDevs
 
-ExcitoDevs is a software studio founded and led by **[Khalid Ahammed](https://www.linkedin.com/in/khalid-ahammed/)**. We make apps, web platforms and AI tools for people and businesses, from the first idea to the day real people use them.
+ExcitoDevs is a software studio started and led by **[Khalid Ahammed](https://www.linkedin.com/in/khalid-ahammed/)**. We make apps, web platforms and AI tools for people and businesses. We take an idea all the way to a product that real people use.
 
-Whether you are one person with an idea or a business planning its next product, you talk directly to the person who designs and builds it.
+Small team or big business, you talk directly to the person who designs and builds your product.
 
-This repository is the studio's own website. It is one continuous 3D journey through our work, and it is meant as proof of the kind of software we make.
+This repository is our own website. It is one long 3D flight through our work. We built it to show the kind of software we make.
 
 ## Our work
 
 | | What it does | Where |
 |---|---|---|
-| **FocusBond** | A room where friends focus together for one hour, with a browser extension that keeps distracting sites closed | [focusbond.online](https://focusbond.online) |
-| **Piccove** | A camera and photo organizer that sorts photos into topics and finds any photo by the words in it, offline | [piccove.pages.dev](https://piccove.pages.dev) · [Google Play](https://play.google.com/store/apps/details?id=app.piccove) |
-| **ScamOffer** | Paste a job or earning offer and see the risk, the evidence and what to do next, free and with no account | [scamoffer.com](https://scamoffer.com) |
-| **TieProof** | Co-founded. Reads financial models, pitch decks and filings and flags every mismatch with the exact cell or slide | [tieproof.app](https://www.tieproof.app) |
-| **Remme** | In design now. A private personal memory for reminders, open promises and things worth keeping | |
+| **FocusBond** | Friends focus together in one room for an hour. A browser extension keeps distracting sites closed. | [focusbond.online](https://focusbond.online) |
+| **Piccove** | A camera and photo app. It sorts your photos into topics and finds any photo by the words in it. It works offline. | [piccove.pages.dev](https://piccove.pages.dev)<br>[Google Play](https://play.google.com/store/apps/details?id=app.piccove) |
+| **ScamOffer** | Paste a job or earning offer to see the risk, the proof and what to do next. It is free and needs no account. | [scamoffer.com](https://scamoffer.com) |
+| **TieProof** | We co-founded it. It reads financial models, pitch decks and filings. Then it points to every number that does not match. | [tieproof.app](https://www.tieproof.app) |
+| **Remme** | In design now. A private memory on your phone for reminders, promises and things worth keeping. | |
 
 ## How we work
 
@@ -36,29 +36,29 @@ This repository is the studio's own website. It is one continuous 3D journey thr
 
 ## The site
 
-Our logo is a night, a moon and an orange dot with two eyes looking up at it. The site is built from the same three things.
+Our logo is a night sky with a moon and an orange dot that looks up at it. The site is made from those same three things.
 
-The page opens on the logo. When you scroll, the dot lifts off and the camera flies into the night. At each stop the camera slows down, the words arrive and a small world plays out for that product. The moon goes with you the whole way. It starts as a thin crescent at the idea and is full by the time the work is live.
+The page opens on the logo. When you scroll, the dot lifts off and the camera flies into the night. At each stop the camera slows down and the words come in. Then a small scene plays for that product. The moon stays with you all the way. It starts as a thin crescent and is full by the time the work is live.
 
-Every product has its own colour of light, but they all share one lighting model, one motion language and one typeface, so the worlds differ and still belong together.
+Each product has its own colour of light. They all share the same light, motion and type, so the scenes still feel like one place.
 
 <p align="center">
   <img src="docs/hero.jpg" alt="The opening. The logo drawn large, with the headline We turn ideas into real software." width="100%">
 </p>
 
-| | Stop | What happens |
+| | Stop | What you see |
 |---|---|---|
-| 01 | What we build | A phone and a browser are drawn in lines of light, then the real screens rise through the drawing |
-| 02 | FocusBond | The phone shows each screen in turn and lifts the last one out into space |
-| 03 | Piccove | A sea of real photo thumbnails drifts around the phone, then sorts itself into four topics |
-| 04 | ScamOffer | The web app and the phone check one message together, and the phone steps forward with the verdict |
-| 05 | Applied AI | A network of light where one region wakes up for each example |
-| 06 | How we think | Three stars, one for each idea, joined by a line as you read |
-| 07 | How we work | A path of light from idea to live, while the moon grows full |
-| 08 | What comes next | Remme stays a drawing of light, because it is still in design |
-| 09 | Who you work with | The founder card, lit warm |
-| 10 | Your next step | The dot and the moon form the logo again, and the dot looks at the button |
-| | Footer | The dot peeks over the wordmark and looks up at the moon |
+| 01 | What we build | A phone and a browser appear as lines of light. Then the real screens rise through them. |
+| 02 | FocusBond | The phone shows each screen in turn and lifts the last one out into space. |
+| 03 | Piccove | Real photo thumbnails float around the phone. Then they sort themselves into four topics. |
+| 04 | ScamOffer | The web app and the phone check one message together. Then the phone steps forward with the answer. |
+| 05 | Applied AI | A network of light. One part of it lights up for each example. |
+| 06 | How we think | Three stars for three ideas. A line joins them as you read. |
+| 07 | How we work | A path of light from idea to launch while the moon grows full. |
+| 08 | What comes next | Remme stays a drawing of light because it is still in design. |
+| 09 | Who you work with | The founder card in warm light. |
+| 10 | Your next step | The dot and the moon form the logo again. The dot looks at the button. |
+| | Footer | The dot peeks over the big ExcitoDevs word and looks up at the moon. |
 
 <table>
   <tr>
@@ -74,19 +74,19 @@ Every product has its own colour of light, but they all share one lighting model
     <td><img src="docs/how-we-think.jpg" alt="How we think. Three stars above three ideas."></td>
   </tr>
   <tr>
-    <td><img src="docs/how-we-work.jpg" alt="How we work. A path of light toward the moon over a timeline of four steps."></td>
+    <td><img src="docs/how-we-work.jpg" alt="How we work. A path of light toward the moon over four steps."></td>
     <td><img src="docs/remme.jpg" alt="Remme. A phone drawn in light with memory cards around it."></td>
   </tr>
   <tr>
-    <td><img src="docs/about.jpg" alt="Who you work with. The founder card with Khalid Ahammed's portrait."></td>
-    <td><img src="docs/footer.jpg" alt="The footer. The dot peeks over the ExcitoDevs wordmark."></td>
+    <td><img src="docs/about.jpg" alt="Who you work with. The founder card with Khalid Ahammed's photo."></td>
+    <td><img src="docs/footer.jpg" alt="The footer. The dot peeks over the ExcitoDevs word."></td>
   </tr>
 </table>
 
-On a phone the world sits above and the words below.
+On a phone the scene sits on top and the words sit below.
 
 <p align="center">
-  <img src="docs/phone.jpg" alt="Five phone screens of the journey." width="100%">
+  <img src="docs/phone.jpg" alt="Five phone screens of the site." width="100%">
 </p>
 
 ## How it is built
@@ -100,45 +100,45 @@ On a phone the world sits above and the words below.
   <img alt="No tracking" src="https://img.shields.io/badge/tracking-none-ea7a4d?style=flat-square&labelColor=191a27">
 </p>
 
-**Words first.** Every line of copy is real HTML and can be read before any 3D loads. The first frame is a still drawing made with CSS and SVG. The 3D measures it and takes over on the same pixels, so there is no jump.
+**Words first.** All the text is real HTML. You can read it before any 3D loads. The first frame is a still picture drawn with CSS and SVG. The 3D then takes over on the same pixels, so nothing jumps.
 
-**One scene, one camera.** The scroll position is mapped onto one flight path. Each stop pins its words while its scene plays, then the camera flies on. The scroll itself is never smoothed, slowed or blocked.
+**One scene and one camera.** Your scroll moves the camera along one path. At each stop the words stay in place while the scene plays. Then the camera moves on. We never change how fast you scroll.
 
-**A shifted lens.** In the opening the camera uses lens shift to keep the dot on its optical axis, so it is a perfect circle exactly like the icon. On the journey the dot leaves the axis and the lens stays put, so the dot can move freely while the world holds still.
+**A round dot.** In the opening the camera lens is shifted so the dot stays a perfect circle, exactly like the icon. Later the dot moves freely while the world holds still.
 
-**Springs, not timelines.** The dot's gaze, blinks, squash and spin run on damped springs. Poke it three times and it spins. Come close and it looks at you.
+**Springs.** The eyes, the blinks and the bounces run on springs instead of fixed timelines. Poke the dot three times and it spins. Come close and it looks at you.
 
-**Light per world.** Each stop adds its own colour to the night, to a glow behind its devices and to the light on the dot, all from one shared lighting model.
+**A colour for each product.** Each stop adds its own colour to the night and to the light on the dot. It all comes from one shared light setup.
 
-**Nothing in the way.** Shaders are compiled and product screens are fetched while the page is idle, and pictures are decoded before they reach the GPU, so no place waits for anything when it comes into view. The frame loop makes no garbage. It draws only when something moves and pauses in hidden tabs. Slower devices get a lower pixel ratio, never a different story.
+**No waiting.** Shaders compile and product screens load while the page is idle. Pictures are decoded before they go to the GPU. So when a place comes into view, nothing has to wait. The page only draws when something moves. It stops in hidden tabs. Slower phones get fewer pixels but the same story.
 
-**Fallbacks.** Without WebGL you get the still drawing and the real screenshots. With reduced motion the scene stays calm. If the GPU drops the page, the still drawing holds until it comes back. Every link and button works from the keyboard, and the 3D is hidden from screen readers, which read the words alone.
+**When things go wrong.** Without WebGL you see the still picture and the real screenshots. With reduced motion the scene stays calm. If the GPU drops the page, the still picture stays until it comes back. Every link and button works with the keyboard. Screen readers read the words and skip the 3D.
 
-## Measured on this build
+## Numbers from this build
 
 | | |
 |---|---|
-| Output | Static files on Cloudflare Pages, no server |
+| Output | Static files on Cloudflare Pages with no server |
 | HTML, gzipped | 11 KB |
 | 3D code, gzipped, loaded after the words | 161 KB |
-| First view on a phone, slow 4G and a 4x slower CPU | Largest paint at 2.0 s |
-| Whole journey at hand speed, desktop and phone (headless Chromium) | 60 fps, no long tasks, no frame over 17 ms |
-| Memory over 7 round trips and 8 layout switches | Flat, 23.4 MB heap, no GPU objects added |
-| Every link in the header, rail, opening and footer | Lands on its stop to the pixel |
-| First 3D frame against the still | 0.1% of pixels differ on desktop, all sub-pixel |
-| Tracking, cookies, accounts | None |
+| First view on a phone with slow 4G and a 4x slower CPU | Largest paint at 2.0 s |
+| The whole site at hand speed on desktop and phone | 60 fps with no long tasks and no frame over 17 ms |
+| Memory after 7 trips to the end and back plus 8 layout switches | Flat at 23.4 MB with no new GPU objects |
+| Every link in the header, the side rail, the opening and the footer | Lands exactly on its stop |
+| First 3D frame compared with the still picture | 0.1% of pixels differ on desktop |
+| Tracking, cookies and accounts | None |
 
-## Project
+## Files
 
 ```
 app/            layout, page and styles
 components/     the stage, the scroll tracker, the founder card, the clock and the logo
-lib/track.ts    where the visitor is on the journey, in one number
+lib/track.ts    where the visitor is on the page, as one number
 scene/          renderer, camera, sky, moon and the dot
-  journey.ts    turns scroll, pointer and time into one continuous shot
-  stations/     the places on the way, their poses and their light
+  journey.ts    turns scroll, pointer and time into one camera move
+  stations/     the places on the way, where they stand and their light
 public/         images, icons and the sharing image
-tools/          screenshots, checks, pixel match and image export
+tools/          screenshots, checks and image export
 docs/           the pictures in this file
 ```
 
@@ -150,14 +150,14 @@ npm run dev      # http://localhost:4321
 npm run build    # static site in out/
 ```
 
-The checks need the dev server running, except the last one, which reads `out/`.
+The checks need the dev server running. The last one reads the built site in `out/` instead.
 
 ```bash
 node tools/check.mjs     # poke, reduced motion, no WebGL, slow CPU, frame times and memory
-node tools/nav.mjs       # every link inside the page, on desktop and phone
-node tools/match.mjs     # still drawing against the first 3D frame
-node tools/errors.mjs    # every console and shader error on the way
-node tools/prod.mjs      # the built site, served from disk
+node tools/nav.mjs       # every link inside the page on desktop and phone
+node tools/match.mjs     # the still picture against the first 3D frame
+node tools/errors.mjs    # every console and shader error on the way down
+node tools/prod.mjs      # the built site served from disk
 ```
 
 ## Made by
@@ -167,10 +167,10 @@ node tools/prod.mjs      # the built site, served from disk
     <td width="132"><img src="docs/founder.png" alt="Khalid Ahammed" width="120"></td>
     <td>
       <b>Khalid Ahammed</b><br>
-      Founder of ExcitoDevs. Software engineer.<br>
-      Designed and built this site, from the first sketch to the last line of code.<br><br>
-      <a href="https://www.linkedin.com/in/khalid-ahammed/">LinkedIn</a> ·
-      <a href="https://khalidahammed.com">khalidahammed.com</a> ·
+      Founder of ExcitoDevs and software engineer.<br>
+      Designed and built this site.<br><br>
+      <a href="https://www.linkedin.com/in/khalid-ahammed/">LinkedIn</a>&nbsp;&nbsp;&nbsp;
+      <a href="https://khalidahammed.com">khalidahammed.com</a>&nbsp;&nbsp;&nbsp;
       <a href="https://github.com/khalid999devs">GitHub</a>
     </td>
   </tr>
@@ -180,7 +180,7 @@ node tools/prod.mjs      # the built site, served from disk
 
 Have an app, a web platform or AI for your team in mind? Write to [khalidahammeduzzal@gmail.com](mailto:khalidahammeduzzal@gmail.com) or visit [excitodevs.pages.dev](https://excitodevs.pages.dev).
 
-[LinkedIn](https://www.linkedin.com/company/excitodevs/) · [Google Play](https://play.google.com/store/apps/dev?id=4625013523130009618) · [Instagram](https://www.instagram.com/excitodevs/) · [khalidahammed.com](https://khalidahammed.com)
+[LinkedIn](https://www.linkedin.com/company/excitodevs/)&nbsp;&nbsp;&nbsp;[Google Play](https://play.google.com/store/apps/dev?id=4625013523130009618)&nbsp;&nbsp;&nbsp;[Instagram](https://www.instagram.com/excitodevs/)&nbsp;&nbsp;&nbsp;[khalidahammed.com](https://khalidahammed.com)
 
 ---
 

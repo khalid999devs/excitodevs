@@ -161,7 +161,7 @@ export default function Page() {
               <Kicker id="scamoffer">Work</Kicker>
               <span className="logo so"><img src="/img/scamoffer-icon.svg" width={30} height={30} alt="" loading="lazy" /><b>ScamOffer</b></span>
               <h2 id="so"><Words text="~Real or fake?~ Check before you pay" /></h2>
-              <p className="lead">Paste a job or earning offer, or upload a screenshot. ScamOffer shows the risk, the evidence and what to do next. It is free, needs no account and stores nothing you paste.</p>
+              <p className="lead">Paste a job or earning offer. You can also upload a screenshot. ScamOffer shows the risk, the evidence and what to do next. It is free, needs no account and stores nothing you paste.</p>
               <Tags items={['Web platform', 'AI analysis', 'English, Bangla, Banglish and Hindi']} />
               <p className="links"><Out href="https://scamoffer.com">scamoffer.com</Out></p>
             </div>
