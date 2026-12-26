@@ -6,3 +6,9 @@ next-env.d.ts
 .DS_Store
 *.log
 .shots
+
+# kept on this Mac only
+BRIEF.md
+material/
+storyboard/
+.private/
