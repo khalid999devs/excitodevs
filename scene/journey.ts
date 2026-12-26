@@ -274,7 +274,7 @@ export class Journey {
         this.loaded.add(i)
         st.load()
       }
-      const d = s.camera.position.distanceTo(st.group.position)
+      const d = -st.group.position.clone().applyMatrix4(s.camera.matrixWorldInverse).z
       const vis = near ? (1 - smooth(D * 2.3, D * 3.4, d)) * smooth(D * 0.3, D * 0.62, d) : 0
       st.group.visible = vis > 0.002
       if (!st.group.visible) return
@@ -301,7 +301,7 @@ export class Journey {
     if (visSum > 0) moodAt.divideScalar(visSum)
     this.sky.world([...tint, strength], moodAt, h * 0.75)
 
-    // where the eyes go: the moon at first, then whatever the stop is showing, and you when you come close
+    // where the eyes go: the moon at first, then whatever the stop is showing, you when you come close, and the moon again at the very end
     const moonPx = this.moon.px.x ? this.moon.px : new THREE.Vector2(R.moon.x, R.moon.y)
     const toG = (x: number, y: number) => new THREE.Vector2((x - this.dot.pxCenter.x) / this.dot.pxRadius, (this.dot.pxCenter.y - y) / this.dot.pxRadius)
     const g = toG(moonPx.x, moonPx.y)
@@ -314,7 +314,7 @@ export class Journey {
     }
     if (cur === 10 && this.button) {
       const b = this.button.getBoundingClientRect()
-      g.lerp(toG(b.left + b.width / 2, b.top + b.height / 2), k * 0.85)
+      g.lerp(toG(b.left + b.width / 2, b.top + b.height / 2), k * 0.85 * (1 - smooth(0, 0.6, foot)))
     }
     if (this.coarse && !this.calm && now - this.pointerAt > 4) {
       g.x += Math.sin(t * 0.31) * 0.6 + Math.sin(t * 0.77) * 0.2
@@ -322,7 +322,7 @@ export class Journey {
     }
     const you = cur === 1 ? smooth(0.03, 0.14, arrive) * (1 - smooth(0.34, 0.5, arrive)) : 0
     const hello = this.calm ? 0 : smooth(2.6, 3.0, live) * (1 - smooth(4.2, 4.6, live)) * (fresh ? 0 : 1) * (cur === 0 ? 1 : 0)
-    g.lerp(new THREE.Vector2(0, 0), Math.max(you, hello, foot))
+    g.lerp(new THREE.Vector2(0, 0), Math.max(you, hello))
     if (this.pointerIn && fresh && !snap) {
       const pg = toG(this.pointer.x, this.pointer.y)
       const close = 1 - smooth(1.4, 2.6, pg.length())

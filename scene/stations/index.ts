@@ -64,8 +64,8 @@ function idea(wide: boolean): Station {
     },
     update(c) {
       const u = 0.35 * c.arrive + 0.65 * c.q
-      browser.set({ draw: smooth(0.08, 0.5, u), reveal: smooth(0.56, 0.84, u), sheen: lerp(-1.6, 1.8, smooth(0.84, 1, u)), alpha: c.vis, fog: 1 - c.vis })
-      phone.set({ draw: smooth(0.18, 0.58, u), reveal: smooth(0.64, 0.92, u), sheen: lerp(-1.2, 1.6, smooth(0.9, 1, u)), alpha: c.vis, fog: 1 - c.vis })
+      browser.set({ draw: smooth(0.05, 0.36, u), reveal: smooth(0.5, 0.8, u), sheen: lerp(-1.6, 1.8, smooth(0.84, 1, u)), alpha: c.vis, fog: 1 - c.vis })
+      phone.set({ draw: smooth(0.12, 0.42, u), reveal: smooth(0.58, 0.9, u), sheen: lerp(-1.2, 1.6, smooth(0.9, 1, u)), alpha: c.vis, fog: 1 - c.vis })
       uni(back).uA.value = 0.16 * c.vis * (0.4 + 0.6 * smooth(0.5, 0.9, u))
       lean(holder, c, 1, new THREE.Euler(0, wide ? -0.12 : 0, 0))
     },

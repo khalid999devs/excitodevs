@@ -95,10 +95,10 @@ if (only.includes('slow')) {
       const frames = []
       let last = performance.now()
       let y = 0
-      const total = innerHeight * 2.4
+      const total = document.documentElement.scrollHeight - innerHeight
       const tick = now => {
         frames.push(now - last); last = now
-        y += total / 150
+        y += total / 700
         scrollTo(0, y)
         if (y < total) requestAnimationFrame(tick)
         else {

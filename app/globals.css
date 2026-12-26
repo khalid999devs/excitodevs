@@ -215,6 +215,7 @@ a:hover > .arrow.up { transform: translateY(-3px) }
 .no-gl .shots img { width: min(230px, 15vw); height: auto; border-radius: 26px; box-shadow: 0 0 0 1px rgba(255, 246, 230, .1), 0 40px 80px -30px #000 }
 .no-gl .shots img + img { margin-top: 12svh }
 .no-gl .shots.wide img { width: min(620px, 40vw); border-radius: 14px }
+.no-gl .r .shots { right: auto; left: calc(var(--pad) + 2vw) }
 
 /* ---------- the layouts change from stop to stop ---------- */
 @media (min-aspect-ratio: 4/5) {
