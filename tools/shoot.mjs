@@ -37,10 +37,13 @@ if (mode === 'board') {
     await p.goto(`${BASE}/${name === 'top' ? '' : name}`)
     await p.waitForTimeout(Number(wait))
     for (const y of scrolls.split(',')) {
-      const px = y.endsWith('vh') ? parseFloat(y) * h / 100 : Number(y)
-      await p.evaluate(v => window.scrollTo(0, v), px)
-      await p.waitForTimeout(px ? 1400 : 10)
-      await p.screenshot({ path: `${out}/${s}-${y}.png` })
+      // 120vh, a pixel value, or stop@fraction for a point inside a stop (0 is when its frame enters, 1 when it lets go)
+      const px = y.includes('@')
+        ? await p.evaluate(([id, f]) => { const el = document.getElementById(id); const top = el.getBoundingClientRect().top + scrollY; return top - innerHeight + el.offsetHeight * Number(f) }, y.split('@'))
+        : y.endsWith('vh') ? parseFloat(y) * h / 100 : Number(y)
+      await p.evaluate(v => window.scrollTo({ top: v, behavior: 'instant' }), px)
+      await p.waitForTimeout(px ? 1600 : 10)
+      await p.screenshot({ path: `${out}/${s}-${y.replace('@', '-')}.png` })
     }
     await ctx.close()
   }

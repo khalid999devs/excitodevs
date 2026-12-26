@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef } from 'react'
-import { DotMark } from './DotMark'
+import { Logo } from './DotMark'
 
 export function FounderCard() {
   const ref = useRef<HTMLElement>(null)
@@ -38,14 +38,21 @@ export function FounderCard() {
 
   return (
     <article className="card" ref={ref} aria-label="Founder of ExcitoDevs">
+      <header className="top">
+        <Logo />
+        <span>ExcitoDevs</span>
+        <em>Founder</em>
+      </header>
       <div className="photo">
         <img src="/img/founder.jpg" width={430} height={526} alt="Khalid Ahammed" loading="lazy" />
       </div>
       <div className="meta">
-        <p className="role"><DotMark />Founder · ExcitoDevs</p>
         <h3>Khalid Ahammed</h3>
-        <p>Software engineer from Bangladesh. Builds apps for phone and web and works with applied AI.</p>
-        <p className="tags"><span>Mobile</span><span>Web</span><span>Applied AI</span></p>
+        <p className="title">Software engineer</p>
+        <dl>
+          <div><dt>Builds</dt><dd>Apps, web platforms and applied AI</dd></div>
+          <div><dt>Based in</dt><dd>Bangladesh, works remotely</dd></div>
+        </dl>
         <a href="https://khalidahammed.com" target="_blank" rel="noopener">khalidahammed.com<span className="arrow" aria-hidden="true">↗</span></a>
       </div>
       <i className="sheen" aria-hidden="true" />

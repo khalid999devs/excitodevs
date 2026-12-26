@@ -9,8 +9,8 @@ const figtree = localFont({
   variable: '--font-figtree',
 })
 
-const title = 'ExcitoDevs · We turn ideas into real apps'
-const description = 'ExcitoDevs is a studio that turns ideas into real apps for phone and web. See FocusBond, Piccove and ScamOffer and write to us.'
+const title = 'ExcitoDevs · We turn ideas into real software'
+const description = 'ExcitoDevs is a software studio. We design and build apps, web platforms and AI tools for people and businesses. See FocusBond, Piccove, ScamOffer and TieProof.'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://excitodevs.pages.dev'),
