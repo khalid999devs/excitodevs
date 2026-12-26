@@ -56,7 +56,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 1; pointer-events
 .bar { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; align-items: center; justify-content: space-between; height: calc(72px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) var(--pad) 0 }
 .bar::before { content: ''; position: absolute; inset: 0 0 -28px; z-index: -1; background: linear-gradient(rgba(14, 15, 23, .78), rgba(14, 15, 23, 0)); pointer-events: none }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 18px; letter-spacing: -.03em }
-.brand svg { width: 32px; height: 32px; transition: transform .5s cubic-bezier(.3, 1.6, .5, 1) }
+.brand svg { width: 36px; height: 36px; transition: transform .5s cubic-bezier(.3, 1.6, .5, 1) }
 .brand:hover svg { transform: translateY(-2px) rotate(-6deg) }
 .bar::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: linear-gradient(90deg, var(--o3), var(--o1)); transform-origin: left; transform: scaleX(var(--s, 0)); opacity: .85 }
 .bar nav { display: flex; align-items: center; gap: clamp(18px, 2.4vw, 36px); font-size: 14.5px; font-weight: 500; letter-spacing: -.005em }
@@ -252,10 +252,13 @@ a:hover > .arrow.up { transform: translateY(-3px) }
 .card .top { display: flex; align-items: center; gap: 9px; padding: 6px 8px 14px; font-size: 13px; font-weight: 700; letter-spacing: -.01em }
 .card .top svg { width: 22px; height: 22px }
 .card .top em { margin-left: auto; font-style: normal; font-size: 10.5px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; color: var(--faint) }
-.card .photo { position: relative; aspect-ratio: 1 / 1.02; border-radius: 20px; overflow: hidden; background: #2a2b3f }
-.card .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; filter: saturate(.9) contrast(1.05) brightness(.96) }
-.card .photo::before { content: ''; position: absolute; inset: 0; background: #34364f; mix-blend-mode: multiply; opacity: .42 }
-.card .photo::after { content: ''; position: absolute; inset: 0; background: radial-gradient(90% 70% at 85% 0%, rgba(255, 233, 201, .3), transparent 60%), linear-gradient(to top, rgba(14, 15, 23, .6), transparent 45%) }
+.card .photo { position: relative; aspect-ratio: 1 / 1.02; border-radius: 20px; overflow: hidden; background: radial-gradient(75% 65% at 50% 50%, #2a2b42 0%, #1c1d2d 58%, #15161f 100%) }
+.card .photo::before { content: ''; position: absolute; inset: 0; background: radial-gradient(42% 42% at 50% 50%, rgba(234, 122, 77, .3), transparent 70%), radial-gradient(30% 30% at 84% 14%, rgba(255, 233, 201, .16), transparent 70%) }
+.card .orb { position: absolute; inset: 0; margin: auto; height: 84%; aspect-ratio: 1 }
+.card .orb img { position: absolute; inset: 6.5%; width: 87%; height: 87%; border-radius: 50%; box-shadow: 0 24px 50px -18px rgba(0, 0, 0, .7) }
+.card .orb svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+.card .orb .ring { fill: none; stroke: rgba(255, 246, 230, .3); stroke-width: .5; stroke-dasharray: 95.4 4.6; stroke-dashoffset: 10.2 }
+.card .orb .moon { fill: #fff6e6; filter: drop-shadow(0 0 2.4px rgba(255, 233, 201, .9)) }
 .card .meta { padding: 18px 10px 8px }
 .card h3 { font-size: 30px; font-weight: 640; letter-spacing: -.04em }
 .card .title { margin: 2px 0 14px; font-size: 15px; color: var(--soft) }
@@ -263,6 +266,7 @@ a:hover > .arrow.up { transform: translateY(-3px) }
 .card dl div { display: grid; grid-template-columns: 74px 1fr; gap: 10px; font-size: 13.5px; line-height: 1.4 }
 .card dt { color: var(--faint); font-size: 11px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; padding-top: 2px }
 .card dd { margin: 0; color: var(--cream) }
+.card .links { display: flex; flex-wrap: wrap; gap: 6px 22px }
 .card a { display: inline-flex; gap: 6px; font-weight: 650; font-size: 15px; color: var(--o1) }
 .card .sheen { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(420px circle at var(--gx, 80%) var(--gy, 0%), rgba(255, 246, 230, .09), transparent 42%) }
 
@@ -311,7 +315,7 @@ a:hover > .arrow.up { transform: translateY(-3px) }
 .word { position: relative; margin: 0 -.02em -.06em; font-size: calc((100vw - 2 * var(--pad)) * .216); font-weight: 640; letter-spacing: -.07em; line-height: .8; white-space: nowrap; user-select: none; color: transparent; background: linear-gradient(180deg, #fff6e6 30%, #d9cfc2 100%); -webkit-background-clip: text; background-clip: text }
 .legal { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 22px 0 calc(24px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); font-size: 13.5px; color: var(--faint) }
 .legal .brand { font-size: 13.5px; font-weight: 600; letter-spacing: 0; gap: 9px }
-.legal .brand svg { width: 20px; height: 20px }
+.legal .brand svg { width: 23px; height: 23px }
 .legal a { display: inline-flex; gap: 6px; color: var(--soft) }
 
 @media (max-width: 900px) {

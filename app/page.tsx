@@ -95,7 +95,7 @@ export default function Page() {
       <Tracker />
 
       <main>
-        <section className="hero" id="top" data-stop>
+        <section className="hero" id="start" data-stop>
           <p className="over">Software studio</p>
           <h1>
             <span className="ln"><span>We turn</span></span>{' '}
@@ -265,9 +265,10 @@ export default function Page() {
           </nav>
           <div className="col">
             <h3>Elsewhere</h3>
-            <Out href="https://khalidahammed.com">khalidahammed.com</Out>
+            <Out href="https://www.linkedin.com/company/excitodevs/">LinkedIn</Out>
+            <Out href="https://play.google.com/store/apps/dev?id=4625013523130009618">Google Play</Out>
             <Out href="https://www.instagram.com/excitodevs/">Instagram</Out>
-            <Out href="https://www.tiktok.com/@excitodevs9">TikTok</Out>
+            <Out href="https://khalidahammed.com">khalidahammed.com</Out>
           </div>
           <div className="col">
             <h3>Studio</h3>

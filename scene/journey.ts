@@ -9,6 +9,14 @@ import { D, ENTRY, LEG, TALL, WIDE, type Pose } from './stations/plan'
 import { build, type Ctx, type Station } from './stations'
 import { setup } from './stations/kit'
 
+// Reused every frame, so the journey makes no garbage while it plays.
+const V = { base: new THREE.Vector3(), pivot: new THREE.Vector3(), off: new THREE.Vector3(), look: new THREE.Vector3(), a: new THREE.Vector3(), b: new THREE.Vector3() }
+const Q = { pitch: new THREE.Quaternion(), orbit: new THREE.Quaternion(), cam: new THREE.Quaternion() }
+const E = { pitch: new THREE.Euler(), orbit: new THREE.Euler(0, 0, 0, 'YXZ') }
+const G = { g: new THREE.Vector2(), t: new THREE.Vector2(), moon: new THREE.Vector2(), mn: new THREE.Vector2(), p: new THREE.Vector2(), px: new THREE.Vector2(), ray: new THREE.Vector2() }
+const FORWARD = new THREE.Vector3(0, 0, 1)
+const idle = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 2500 }) : setTimeout(f, 400))
+
 type Circle = { x: number; y: number; r: number }
 const rectCircle = (el: Element): Circle => {
   const b = el.getBoundingClientRect()
@@ -42,14 +50,19 @@ export class Journey {
   private ray = new THREE.Raycaster()
   private hovering = false
   private far = new THREE.Vector2(9, 9)
-  private word: Element | null = null
   private button: Element | null = null
+  private ctx: Ctx
+  private mood = [0, 0, 0]
+  private tint = [0, 0, 0, 0]
+  private moodAt = new THREE.Vector2()
+  private warmed = 0
 
   constructor(private stage: Stage, private root: HTMLElement, private calm: boolean) {
     this.sky = new Sky(stage)
     this.moon = new Moon(stage)
     this.dot = new Dot(stage)
     setup(stage.renderer, () => stage.wake(600))
+    this.ctx = { t: 0, dt: 0, arrive: 0, q: 0, vis: 0, wide: true, calm, low: stage.low, dpr: 1, focal: 1, pointer: this.far }
   }
 
   measure(snap = false) {
@@ -57,7 +70,6 @@ export class Journey {
     this.rest.dot = rectCircle(q('.p-dot'))
     this.rest.moon = rectCircle(q('.p-moon'))
     this.rest.glow = q('.probe').getBoundingClientRect().width
-    this.word = document.querySelector('.foot .word')
     this.button = document.querySelector('.end .button')
     measureTrack()
     const wide = innerWidth / innerHeight >= 0.8
@@ -85,6 +97,32 @@ export class Journey {
     this.stations = build(this.wide, this.stage.low)
     this.loaded.clear()
     for (const st of this.stations) if (st) this.stage.scene.add(st.group)
+    this.warm()
+  }
+
+  // While nothing else is happening: every picture fetched and every shader compiled,
+  // so no place on the journey waits for the GPU when it first comes into view, even after a jump from the menu.
+  private warm() {
+    const run = ++this.warmed
+    setTimeout(() => idle(() => {
+      if (run !== this.warmed) return
+      const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+      if (!saveData) this.stations.forEach((_, i) => this.load(i))
+      this.stage.renderer.compileAsync(this.stage.scene, this.stage.camera).then(() => this.stage.wake(200), () => {})
+    }), run === 1 ? 1800 : 0)
+  }
+
+  private load(i: number) {
+    const st = this.stations[i]
+    if (!st || this.loaded.has(i)) return
+    this.loaded.add(i)
+    st.load()
+  }
+
+  // A link inside the page was followed: the place it leads to gets ready before the scroll arrives.
+  prepare(id: string) {
+    const i = track.stops.findIndex(st => st.id === id)
+    for (let k = i - 1; k <= i + 1; k++) if (i >= 0) this.load(k)
   }
 
   // Each place stands where the camera will be looking while its stop is pinned.
@@ -111,11 +149,11 @@ export class Journey {
     return (this.wide ? WIDE : TALL)[i] ?? null
   }
 
-  onPointer(x: number, y: number, kind: string) {
+  onPointer(x: number, y: number) {
     this.pointer.set(x, y)
-    this.pointerNdc.copy(this.stage.ndc(x, y))
+    this.stage.ndc(x, y, this.pointerNdc)
     this.pointerAt = performance.now() / 1000
-    this.pointerIn = kind !== 'touch' || true
+    this.pointerIn = true
     this.stage.wake(2600)
   }
 
@@ -130,7 +168,7 @@ export class Journey {
   }
 
   overDot(x: number, y: number) {
-    this.ray.setFromCamera(this.stage.ndc(x, y), this.stage.camera)
+    this.ray.setFromCamera(this.stage.ndc(x, y, G.ray), this.stage.camera)
     return this.dot.hit(this.ray.ray)
   }
 
@@ -199,14 +237,14 @@ export class Journey {
       this.orbitY.target = Math.sin(t * 0.07) * 0.005 * ambient * wob
     }
     const busy = this.springs.step(snap ? 1 : dt)
-    const base = new THREE.Vector3(0, LIFT * first, -LEG * travel)
-    const q0 = new THREE.Quaternion().setFromEuler(new THREE.Euler(PITCH * first, 0, 0))
-    const qo = new THREE.Quaternion().setFromEuler(new THREE.Euler(this.orbitY.value, this.orbitX.value, 0, 'YXZ'))
+    const base = V.base.set(0, LIFT * first, -LEG * travel)
+    const q0 = Q.pitch.setFromEuler(E.pitch.set(PITCH * first, 0, 0))
+    const qo = Q.orbit.setFromEuler(E.orbit.set(this.orbitY.value, this.orbitX.value, 0))
     const pd = lerp(this.dot.dist.value, D, first)
-    const pivot = base.clone().add(new THREE.Vector3(0, 0, -pd).applyQuaternion(q0))
-    const qc = q0.clone().multiply(qo)
+    const pivot = V.pivot.set(0, 0, -pd).applyQuaternion(q0).add(base)
+    const qc = Q.cam.copy(q0).multiply(qo)
     s.camera.quaternion.copy(qc)
-    s.camera.position.copy(pivot).add(new THREE.Vector3(0, 0, pd).applyQuaternion(qc))
+    s.camera.position.copy(V.off.set(0, 0, pd).applyQuaternion(qc)).add(pivot)
     s.camera.updateMatrixWorld()
 
     // the dot flies with us as a guide and finds its own place at every stop
@@ -221,11 +259,10 @@ export class Journey {
     const dx = lerp(da.x, db.x, tm)
     let dy = lerp(da.y, db.y, tm) - hopH
     let dr = da.r * Math.pow(db.r / da.r, tm)
-    if (foot > 0 && this.word) {
-      const b = this.word.getBoundingClientRect()
+    if (foot > 0 && track.wordH) {
       const f = ease(foot)
       dr = lerp(dr, unit * (this.wide ? 0.15 : 0.22), f)
-      dy = lerp(dy, b.top + b.height * 0.05 - dr * 0.12, f)
+      dy = lerp(dy, track.wordTop - scrollY + track.wordH * 0.05 - dr * 0.12, f)
     }
     this.dot.axis = ease(clamp(travel / 0.7))
     this.dot.place(dx, dy, dr, snap)
@@ -255,7 +292,7 @@ export class Journey {
       mx += Math.sin(t * 0.21) * h * 0.006 * wob
       my += Math.sin(t * 0.17) * h * 0.005 * wob
     }
-    const mn = s.ndc(mx, my)
+    const mn = s.ndc(mx, my, G.mn)
     this.moon.place(mn.x, mn.y, mr, snap)
 
     // the places: each one knows how far it has arrived, and comes out of the night as we fly in
@@ -263,25 +300,28 @@ export class Journey {
     let lookAt: THREE.Vector3 | null = null
     let lookW = 0
     let animated = false
-    const mood = [0, 0, 0]
+    const mood = this.mood.fill(0)
     let moodA = 0
     let visSum = 0
-    const moodAt = new THREE.Vector2()
+    const moodAt = this.moodAt.set(0, 0)
+    const ctx = this.ctx
+    ctx.t = this.clock
+    ctx.dt = snap ? 1 : dt
+    ctx.wide = this.wide
+    ctx.dpr = s.dpr
+    ctx.focal = s.focal
+    ctx.pointer = pointer
     this.stations.forEach((st, i) => {
       if (!st) return
       const near = Math.abs(i - cur) <= 1
-      if (Math.abs(i - cur) <= 2 && !this.loaded.has(i)) {
-        this.loaded.add(i)
-        st.load()
-      }
-      const d = -st.group.position.clone().applyMatrix4(s.camera.matrixWorldInverse).z
+      if (Math.abs(i - cur) <= 2) this.load(i)
+      const d = -V.a.copy(st.group.position).applyMatrix4(s.camera.matrixWorldInverse).z
       const vis = near ? (1 - smooth(D * 2.3, D * 3.4, d)) * smooth(D * 0.3, D * 0.62, d) : 0
       st.group.visible = vis > 0.002
       if (!st.group.visible) return
-      const ctx: Ctx = {
-        t: this.clock, dt: snap ? 1 : dt, arrive: i < cur ? 1 : i === cur ? arrive : 0, q: i < cur ? 1 : i === cur ? q : 0,
-        vis, wide: this.wide, calm: this.calm, low: s.low, dpr: s.dpr, focal: s.focal, pointer,
-      }
+      ctx.arrive = i < cur ? 1 : i === cur ? arrive : 0
+      ctx.q = i < cur ? 1 : i === cur ? q : 0
+      ctx.vis = vis
       st.update(ctx)
       if (vis > 0.3) animated = true
       const pz = this.pose(i)!
@@ -292,24 +332,25 @@ export class Journey {
       moodAt.y += pz.at[1] * h * vis
       if (vis > lookW) {
         lookW = vis
-        lookAt = st.group.localToWorld(st.look.clone())
+        lookAt = st.group.localToWorld(V.look.copy(st.look))
       }
     })
     const peak = Math.max(mood[0], mood[1], mood[2], 1e-3)
-    const tint = mood.map(c => c / peak)
-    const strength = Math.min(1, moodA)
+    const tint = this.tint
+    for (let c = 0; c < 3; c++) tint[c] = mood[c] / peak
+    const strength = (tint[3] = Math.min(1, moodA))
     if (visSum > 0) moodAt.divideScalar(visSum)
-    this.sky.world([...tint, strength], moodAt, h * 0.75)
+    this.sky.world(tint, moodAt, h * 0.75)
 
     // where the eyes go: the moon at first, then whatever the stop is showing, you when you come close, and the moon again at the very end
-    const moonPx = this.moon.px.x ? this.moon.px : new THREE.Vector2(R.moon.x, R.moon.y)
-    const toG = (x: number, y: number) => new THREE.Vector2((x - this.dot.pxCenter.x) / this.dot.pxRadius, (this.dot.pxCenter.y - y) / this.dot.pxRadius)
-    const g = toG(moonPx.x, moonPx.y)
+    const moonPx = this.moon.px.x ? this.moon.px : G.moon.set(R.moon.x, R.moon.y)
+    const toG = (x: number, y: number, out = G.t) => out.set((x - this.dot.pxCenter.x) / this.dot.pxRadius, (this.dot.pxCenter.y - y) / this.dot.pxRadius)
+    const g = toG(moonPx.x, moonPx.y, G.g)
     if (snap) g.set(0.444, 1.356)
     const target = lookAt as THREE.Vector3 | null
     if (target) {
-      const p = target.clone().project(s.camera)
-      const px = s.px(new THREE.Vector2(p.x, p.y))
+      const p = V.a.copy(target).project(s.camera)
+      const px = s.px(G.p.set(p.x, p.y), G.px)
       g.lerp(toG(px.x, px.y).clampLength(0, 3), smooth(0.2, 0.7, lookW) * first)
     }
     if (cur === 10 && this.button) {
@@ -322,7 +363,7 @@ export class Journey {
     }
     const you = cur === 1 ? smooth(0.03, 0.14, arrive) * (1 - smooth(0.34, 0.5, arrive)) : 0
     const hello = this.calm ? 0 : smooth(2.6, 3.0, live) * (1 - smooth(4.2, 4.6, live)) * (fresh ? 0 : 1) * (cur === 0 ? 1 : 0)
-    g.lerp(new THREE.Vector2(0, 0), Math.max(you, hello))
+    g.multiplyScalar(1 - Math.max(you, hello))
     if (this.pointerIn && fresh && !snap) {
       const pg = toG(this.pointer.x, this.pointer.y)
       const close = 1 - smooth(1.4, 2.6, pg.length())
@@ -342,8 +383,8 @@ export class Journey {
     u.uWarmCol.value.setRGB(tint[0] * 0.6, tint[1] * 0.42, tint[2] * 0.22)
     if (target) {
       const inv = s.camera.matrixWorldInverse
-      const toward = target.clone().applyMatrix4(inv).sub(this.dot.mesh.position.clone().applyMatrix4(inv))
-      u.uWarmDir.value.copy(toward.normalize()).lerp(new THREE.Vector3(0, 0, 1), 0.35).normalize()
+      const toward = V.a.copy(target).applyMatrix4(inv).sub(V.b.copy(this.dot.mesh.position).applyMatrix4(inv))
+      u.uWarmDir.value.copy(toward.normalize()).lerp(FORWARD, 0.35).normalize()
     }
     this.dot.breathe = !this.calm
     const fade = this.calm ? 1 : smooth(0.2, 3.6, live)

@@ -23,6 +23,7 @@ export class Stage {
   private hidden = false
   private slow = 0
   private frames = 0
+  private dead = false
 
   constructor(public canvas: HTMLCanvasElement, private tick: Tick) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance', stencil: false })
@@ -54,12 +55,12 @@ export class Stage {
     this.focal = this.h / 2 / Math.tan(THREE.MathUtils.degToRad(c.fov) / 2)
   }
 
-  ndc(px: number, py: number) {
-    return new THREE.Vector2((px / this.w) * 2 - 1, 1 - (py / this.h) * 2)
+  ndc(px: number, py: number, out = new THREE.Vector2()) {
+    return out.set((px / this.w) * 2 - 1, 1 - (py / this.h) * 2)
   }
 
-  px(ndc: THREE.Vector2) {
-    return new THREE.Vector2(((ndc.x + 1) / 2) * this.w, ((1 - ndc.y) / 2) * this.h)
+  px(ndc: THREE.Vector2, out = new THREE.Vector2()) {
+    return out.set(((ndc.x + 1) / 2) * this.w, ((1 - ndc.y) / 2) * this.h)
   }
 
   // A point in camera space at distance d that lands on the given ndc.
@@ -78,6 +79,7 @@ export class Stage {
   }
 
   wake(ms = 1200) {
+    if (this.dead) return
     this.awakeUntil = Math.max(this.awakeUntil, performance.now() + ms)
     if (!this.raf && !this.hidden) this.raf = requestAnimationFrame(this.loop)
   }
@@ -118,7 +120,14 @@ export class Stage {
   }
 
   dispose() {
+    this.dead = true
     cancelAnimationFrame(this.raf)
+    this.raf = 0
+    this.scene.traverse(o => {
+      const m = o as THREE.Mesh
+      m.geometry?.dispose()
+      ;(m.material as THREE.Material | undefined)?.dispose?.()
+    })
     this.renderer.dispose()
   }
 }

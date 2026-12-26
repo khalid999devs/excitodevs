@@ -94,6 +94,14 @@ export class Dot {
   private double = false
   private pokes: number[] = []
   private tmp = new THREE.Vector3()
+  // reused every frame, so drawing makes no garbage
+  private at = new THREE.Vector2()
+  private dir = new THREE.Vector3()
+  private inv = new THREE.Quaternion()
+  private turn = new THREE.Quaternion()
+  private euler = new THREE.Euler(0, 0, 0, 'YXZ')
+  private m4 = new THREE.Matrix4()
+  private reach = new THREE.Vector2()
   private sphere = new THREE.Sphere()
 
   constructor(private stage: Stage) {
@@ -122,9 +130,8 @@ export class Dot {
 
   // Where the dot sits on screen: centre and radius in pixels.
   place(px: number, py: number, pr: number, snap = false) {
-    const n = this.stage.ndc(px, py)
-    this.sx.target = n.x
-    this.sy.target = n.y
+    this.sx.target = (px / this.stage.w) * 2 - 1
+    this.sy.target = 1 - (py / this.stage.h) * 2
     this.dist.target = this.stage.distanceFor(pr)
     if (snap) for (const s of [this.sx, this.sy, this.dist]) s.snap()
   }
@@ -136,7 +143,7 @@ export class Dot {
     const pitch = Math.atan2(g.y, Math.hypot(g.x, 1))
     this.yaw.target = HEAD * (yaw - YAW_I)
     this.pitch.target = HEAD * (pitch - PITCH_I)
-    const u = new THREE.Vector2(ICON_U.x + ((1 - HEAD) * (yaw - YAW_I)) / REACH, ICON_U.y + ((1 - HEAD) * (pitch - PITCH_I)) / REACH)
+    const u = this.reach.set(ICON_U.x + ((1 - HEAD) * (yaw - YAW_I)) / REACH, ICON_U.y + ((1 - HEAD) * (pitch - PITCH_I)) / REACH)
     if (u.length() > 1) u.normalize()
     this.ux.target = u.x
     this.uy.target = u.y
@@ -191,28 +198,28 @@ export class Dot {
     }
     const busy = this.springs.step(dt)
     const s = this.stage
-    const at = new THREE.Vector2(this.sx.value, this.sy.value)
+    const at = this.at.set(this.sx.value, this.sy.value)
     s.shift.lerpVectors(at, this.lens, this.axis)
     const d = this.dist.value
     s.camPoint(at, d, this.tmp)
     this.tmp.y += this.hop.value * 0.06
-    const dir = this.tmp.clone().negate().normalize()
+    const dir = this.dir.copy(this.tmp).negate().normalize()
     this.align.setFromUnitVectors(this.z, dir)
-    this.u.uAlign.value.setFromMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(this.align.clone().invert()))
+    this.u.uAlign.value.setFromMatrix4(this.m4.makeRotationFromQuaternion(this.inv.copy(this.align).invert()))
     const range = this.tmp.length()
     this.mesh.position.copy(s.camera.localToWorld(this.tmp))
     const q = this.squash.value * (this.breathe ? 1 + 0.006 * Math.sin(t * 1.7) : 1)
     this.mesh.scale.set(1 / Math.sqrt(q), q, 1 / Math.sqrt(q))
-    const rot = new THREE.Euler(-this.pitch.value, this.yaw.value + this.spin.value, 0, 'YXZ')
-    this.mesh.quaternion.copy(s.camera.quaternion).multiply(this.align).multiply(new THREE.Quaternion().setFromEuler(rot))
+    this.euler.set(-this.pitch.value, this.yaw.value + this.spin.value, 0)
+    this.mesh.quaternion.copy(s.camera.quaternion).multiply(this.align).multiply(this.turn.setFromEuler(this.euler))
     const u = this.u
     const big = this.big.value
     u.uD.value = range
     u.uBig.value = big
-    const travel = new THREE.Vector2(0.257778 * big - 0.146667 * big * u.uDilate.value, 0.293333 * big - 0.146667 * big * u.uDilate.value)
-    u.uPupil.value.set(clamp(this.ux.value, -1, 1) * travel.x, clamp(this.uy.value, -1, 1) * travel.y)
+    const shrink = 0.146667 * big * u.uDilate.value
+    u.uPupil.value.set(clamp(this.ux.value, -1, 1) * (0.257778 * big - shrink), clamp(this.uy.value, -1, 1) * (0.293333 * big - shrink))
     u.uLid.value.set(Math.max(lid, this.lidL.value), Math.max(lid, this.lidR.value))
-    this.pxCenter.copy(s.px(at))
+    this.pxCenter.set(((at.x + 1) / 2) * s.w, ((1 - at.y) / 2) * s.h)
     this.pxRadius = s.focal / Math.sqrt(d * d - 1)
     return busy || this.blinkT >= 0
   }

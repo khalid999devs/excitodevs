@@ -28,33 +28,28 @@ export function DotFace({ gradient }: { gradient: string }) {
   )
 }
 
-// The logo: the whole icon, the night with the moon and the dot looking up at it.
+// The logo without its square: the moon in the night of the page and the dot looking up at it.
+// The dot keeps the icon's outline, cut where the square would end.
 export function Logo({ className }: { className?: string }) {
   const id = useId().replace(/:/g, '')
   return (
     <svg className={className} viewBox="0 0 1000 1000" aria-hidden="true">
       <defs>
-        <radialGradient id={`n${id}`} cx=".62" cy=".2" r=".9">
-          <stop offset="0" stopColor="#34364f" />
-          <stop offset="1" stopColor="#191a27" />
-        </radialGradient>
         <radialGradient id={`g${id}`}>
-          <stop offset="0" stopColor="#ffe9c9" stopOpacity=".75" />
+          <stop offset="0" stopColor="#ffe9c9" stopOpacity=".6" />
           <stop offset="1" stopColor="#ffe9c9" stopOpacity="0" />
         </radialGradient>
         <clipPath id={`c${id}`}>
           <rect width="1000" height="1000" rx="228" />
         </clipPath>
       </defs>
+      <circle cx="700" cy="190" r="150" fill={`url(#g${id})`} />
+      <circle cx="700" cy="190" r="50" fill="#fff6e6" />
       <g clipPath={`url(#c${id})`}>
-        <rect width="1000" height="1000" fill={`url(#n${id})`} />
-        <circle cx="700" cy="190" r="160" fill={`url(#g${id})`} />
-        <circle cx="700" cy="190" r="46" fill="#fff6e6" />
         <g transform="translate(500 800)">
           <DotFace gradient={`b${id}`} />
         </g>
       </g>
-      <rect x="4" y="4" width="992" height="992" rx="225" fill="none" stroke="#fff6e6" strokeOpacity=".1" strokeWidth="8" />
     </svg>
   )
 }

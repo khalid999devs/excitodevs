@@ -14,7 +14,7 @@ export type Stop = {
   on: boolean
 }
 
-export const track = { s: 1, vh: 1, stops: [] as Stop[], index: 0, foot: 0, footTop: 0, footH: 1 }
+export const track = { s: 1, vh: 1, stops: [] as Stop[], index: 0, foot: 0, footTop: 0, footH: 1, wordTop: 0, wordH: 0 }
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 
@@ -35,6 +35,13 @@ export function measure() {
   if (foot) {
     track.footTop = foot.getBoundingClientRect().top + scrollY
     track.footH = foot.offsetHeight
+  }
+  // the big word at the very end, where the dot comes to rest on its letters
+  const word = document.querySelector<HTMLElement>('.foot .word')
+  if (word) {
+    const b = word.getBoundingClientRect()
+    track.wordTop = b.top + scrollY
+    track.wordH = b.height
   }
 }
 

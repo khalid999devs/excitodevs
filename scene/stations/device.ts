@@ -149,6 +149,7 @@ export class Device {
   }
 
   load() {
+    for (const u of this.urls) tex(u)
     if (this.urls.length && this.u.uA.value === blank) this.show(0, 0)
   }
 

@@ -140,7 +140,7 @@ node tools/og.mjs                                                      # the sha
 
 Have an app, a web platform or AI for your team in mind? Write to [khalidahammeduzzal@gmail.com](mailto:khalidahammeduzzal@gmail.com).
 
-[khalidahammed.com](https://khalidahammed.com) · [Instagram](https://www.instagram.com/excitodevs/) · [TikTok](https://www.tiktok.com/@excitodevs9)
+[LinkedIn](https://www.linkedin.com/company/excitodevs/) · [Google Play](https://play.google.com/store/apps/dev?id=4625013523130009618) · [Instagram](https://www.instagram.com/excitodevs/) · [khalidahammed.com](https://khalidahammed.com)
 
 ---
 
