@@ -44,7 +44,7 @@ export function FounderCard() {
       <div className="meta">
         <p className="role"><DotMark />Founder · ExcitoDevs</p>
         <h3>Khalid Ahammed</h3>
-        <p>Software engineer from Bangladesh. He builds apps for phone and web and works with applied AI.</p>
+        <p>Software engineer from Bangladesh. Builds apps for phone and web and works with applied AI.</p>
         <p className="tags"><span>Mobile</span><span>Web</span><span>Applied AI</span></p>
         <a href="https://khalidahammed.com" target="_blank" rel="noopener">khalidahammed.com<span className="arrow" aria-hidden="true">↗</span></a>
       </div>

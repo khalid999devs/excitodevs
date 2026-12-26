@@ -24,7 +24,7 @@ if (mode === 'board') {
   await p.waitForSelector('body[data-ready="1"]')
   await p.waitForTimeout(600)
   const parts = await p.$$('.part .frames')
-  for (let i = 0; i < parts.length; i++) await parts[i].screenshot({ path: `${out}/part-${i + 1}.png` })
+  for (let i = 0; i < parts.length; i++) await parts[i].screenshot({ path: `${out}/stop-${i}.png` })
   console.log(`${parts.length} stills in ${out}`)
 } else {
   for (const s of sizes.split(',')) {
