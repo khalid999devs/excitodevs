@@ -42,7 +42,7 @@ if (mode === 'board') {
         ? await p.evaluate(([id, f]) => { const el = document.getElementById(id); const top = el.getBoundingClientRect().top + scrollY; return top - innerHeight + el.offsetHeight * Number(f) }, y.split('@'))
         : y.endsWith('vh') ? parseFloat(y) * h / 100 : Number(y)
       await p.evaluate(v => window.scrollTo({ top: v, behavior: 'instant' }), px)
-      await p.waitForTimeout(px ? 1600 : 10)
+      await p.waitForTimeout(px || y !== scrolls.split(',')[0] ? 1600 : 10)
       await p.screenshot({ path: `${out}/${s}-${y.replace('@', '-')}.png` })
     }
     await ctx.close()

@@ -71,3 +71,17 @@ export const uni = (m: THREE.Object3D) => ((m as THREE.Mesh).material as THREE.S
 export function haze(distance: number) {
   return (1 - THREE.MathUtils.smoothstep(distance, 46, 78)) * THREE.MathUtils.smoothstep(distance, 1.5, 5)
 }
+
+// A flat picture with its own transparency, for drawings made on a canvas.
+export function plate(map: THREE.Texture, w: number, h: number) {
+  const m = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { uMap: { value: map }, uAlpha: { value: 1 } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+    fragmentShader: `varying vec2 vUv; uniform sampler2D uMap; uniform float uAlpha; void main(){ vec4 c = texture2D(uMap, vUv); gl_FragColor = vec4(c.rgb, c.a * uAlpha); }`,
+  })
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m)
+  mesh.renderOrder = 5
+  return mesh
+}

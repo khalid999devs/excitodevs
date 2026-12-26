@@ -13,6 +13,7 @@ const frag = /* glsl */ `
 varying vec3 vObj, vN;
 uniform float uD, uDepth, uSpec, uWarm, uRim, uBig, uDilate;
 uniform vec3 uKey, uWarmDir, uWarmCol, uRimCol;
+uniform mat3 uAlign;
 uniform vec2 uPupil, uLid, uSlant;
 
 const vec2 EL = vec2(-.255556, .422222), ER = vec2(.333333, .422222), ERAD = vec2(.257778, .293333);
@@ -43,7 +44,7 @@ void eye(vec2 p, vec2 c, float lid, float slant, inout vec3 col, vec3 light){
 }
 
 void main(){
-  vec3 N = normalize(vN);
+  vec3 N = normalize(uAlign * vN);
   float k = sqrt(uD * uD - 1.);
   vec2 pv = N.xy * k / (uD - N.z);
   float t2 = length(pv - uKey.xy) / 1.96;
@@ -83,6 +84,11 @@ export class Dot {
   pxCenter = new THREE.Vector2()
   pxRadius = 1
   breathe = true
+  // 0 keeps the dot on the optical axis, as in the opening. 1 lets it move freely while the lens stays put.
+  axis = 0
+  lens = new THREE.Vector2()
+  private align = new THREE.Quaternion()
+  private z = new THREE.Vector3(0, 0, 1)
   private blinkAt = 0
   private blinkT = -1
   private double = false
@@ -100,7 +106,7 @@ export class Dot {
           uWarm: { value: 0 }, uWarmDir: { value: new THREE.Vector3(-1, 0, 0.3).normalize() }, uWarmCol: { value: new THREE.Color(0.55, 0.36, 0.1) },
           uRim: { value: 0 }, uRimCol: { value: new THREE.Color(1, 0.86, 0.72) },
           uBig: { value: 1 }, uDilate: { value: 1 }, uPupil: { value: new THREE.Vector2(0.08, 0.10222) },
-          uLid: { value: new THREE.Vector2() }, uSlant: { value: new THREE.Vector2() },
+          uLid: { value: new THREE.Vector2() }, uSlant: { value: new THREE.Vector2() }, uAlign: { value: new THREE.Matrix3() },
         },
         vertexShader: /* glsl */ `varying vec3 vObj, vN; void main(){ vObj = position; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
         fragmentShader: frag,
@@ -185,22 +191,28 @@ export class Dot {
     }
     const busy = this.springs.step(dt)
     const s = this.stage
-    s.shift.set(this.sx.value, this.sy.value)
+    const at = new THREE.Vector2(this.sx.value, this.sy.value)
+    s.shift.lerpVectors(at, this.lens, this.axis)
     const d = this.dist.value
-    this.tmp.set(0, this.hop.value * 0.06, -d)
+    s.camPoint(at, d, this.tmp)
+    this.tmp.y += this.hop.value * 0.06
+    const dir = this.tmp.clone().negate().normalize()
+    this.align.setFromUnitVectors(this.z, dir)
+    this.u.uAlign.value.setFromMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(this.align.clone().invert()))
+    const range = this.tmp.length()
     this.mesh.position.copy(s.camera.localToWorld(this.tmp))
     const q = this.squash.value * (this.breathe ? 1 + 0.006 * Math.sin(t * 1.7) : 1)
     this.mesh.scale.set(1 / Math.sqrt(q), q, 1 / Math.sqrt(q))
     const rot = new THREE.Euler(-this.pitch.value, this.yaw.value + this.spin.value, 0, 'YXZ')
-    this.mesh.quaternion.copy(s.camera.quaternion).multiply(new THREE.Quaternion().setFromEuler(rot))
+    this.mesh.quaternion.copy(s.camera.quaternion).multiply(this.align).multiply(new THREE.Quaternion().setFromEuler(rot))
     const u = this.u
     const big = this.big.value
-    u.uD.value = d
+    u.uD.value = range
     u.uBig.value = big
     const travel = new THREE.Vector2(0.257778 * big - 0.146667 * big * u.uDilate.value, 0.293333 * big - 0.146667 * big * u.uDilate.value)
     u.uPupil.value.set(clamp(this.ux.value, -1, 1) * travel.x, clamp(this.uy.value, -1, 1) * travel.y)
     u.uLid.value.set(Math.max(lid, this.lidL.value), Math.max(lid, this.lidR.value))
-    this.pxCenter.copy(s.px(new THREE.Vector2(this.sx.value, this.sy.value)))
+    this.pxCenter.copy(s.px(at))
     this.pxRadius = s.focal / Math.sqrt(d * d - 1)
     return busy || this.blinkT >= 0
   }

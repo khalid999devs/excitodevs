@@ -14,10 +14,10 @@ function background() {
   const m = new THREE.ShaderMaterial({
     depthTest: false,
     depthWrite: false,
-    uniforms: { uRes: { value: new THREE.Vector2() }, uDpr: { value: 1 }, uMoon: { value: new THREE.Vector2() }, uR: { value: 1000 }, uTime: { value: 0 }, uHaze: { value: 0 }, uLift: { value: 0 } },
+    uniforms: { uRes: { value: new THREE.Vector2() }, uDpr: { value: 1 }, uMoon: { value: new THREE.Vector2() }, uR: { value: 1000 }, uTime: { value: 0 }, uHaze: { value: 0 }, uLift: { value: 0 }, uWorld: { value: new THREE.Vector4() }, uWorldAt: { value: new THREE.Vector3(0, 0, 1) } },
     vertexShader: `void main(){ gl_Position = vec4(position.xy, 1., 1.); }`,
     fragmentShader: /* glsl */ `
-      uniform vec2 uRes, uMoon; uniform float uDpr, uR, uTime, uHaze, uLift;
+      uniform vec2 uRes, uMoon; uniform float uDpr, uR, uTime, uHaze, uLift; uniform vec4 uWorld; uniform vec3 uWorldAt;
       ${noise}
       void main(){
         vec2 p = vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDpr;
@@ -28,6 +28,8 @@ function background() {
         float h = vnoise(q) * .6 + vnoise(q * 2.3 + 7.) * .4;
         col += vec3(.020, .021, .032) * (h - .45) * uHaze * (1. - smoothstep(0., .8, t));
         col += vec3(.035, .030, .040) * uLift * (1. - smoothstep(0., 1., t));
+        float w = 1. - smoothstep(0., uWorldAt.z, length(p - uWorldAt.xy));
+        col += uWorld.rgb * uWorld.a * w * w * .085;
         col += (hash(gl_FragCoord.xy + fract(uTime)) - .5) / 255.;
         gl_FragColor = vec4(col, 1.);
       }`,
@@ -85,7 +87,7 @@ function dust(count: number) {
   const size = new Float32Array(count)
   const seed = new Float32Array(count)
   for (let i = 0; i < count; i++) {
-    pos.set([(Math.random() * 2 - 1) * 20, (Math.random() * 2 - 1) * 12, 22 - Math.random() * 560], i * 3)
+    pos.set([(Math.random() * 2 - 1) * 20, (Math.random() * 2 - 1) * 12, 22 - Math.random() * 640], i * 3)
     size[i] = 0.01 + Math.pow(Math.random(), 3) * 0.035
     seed[i] = Math.random()
   }
@@ -140,13 +142,19 @@ export class Sky {
 
   constructor(private stage: Stage) {
     this.stars = stars(stage.low ? 520 : 1100)
-    this.dust = dust(stage.low ? 900 : 2200)
+    this.dust = dust(stage.low ? 1000 : 2500)
     this.shell.add(this.stars)
     stage.scene.add(this.bg, this.shell, this.dust)
   }
 
   get bgU() {
     return (this.bg.material as THREE.ShaderMaterial).uniforms
+  }
+
+  // The light of the world we are in: a colour, a strength and where on screen it shines from.
+  world(color: number[], at: THREE.Vector2, radius: number) {
+    this.bgU.uWorld.value.set(color[0], color[1], color[2], color[3])
+    this.bgU.uWorldAt.value.set(at.x, at.y, radius)
   }
 
   update(t: number, moonPx: THREE.Vector2, glowR: number, fade: number, pointer: THREE.Vector2, calm: boolean) {

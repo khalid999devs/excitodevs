@@ -32,7 +32,10 @@ export async function start(canvas: HTMLCanvasElement, root: HTMLElement) {
   const up = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse') journey!.onLeave()
   }
-  const scroll = () => stage.wake(1600)
+  const scroll = () => {
+    journey!.onScroll()
+    stage.wake(1600)
+  }
   let w = innerWidth
   let h = innerHeight
   const resize = () => {

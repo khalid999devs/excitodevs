@@ -17,12 +17,12 @@ const face = /* glsl */ `
   ${sdBox}
   float ring(float d, float w, float aa){ return 1. - smoothstep(w, w + aa, abs(d)); }
   void main(){
-    vec2 p = vP, half = uSize * .5;
+    vec2 p = vP, hs = uSize * .5;
     float aa = fwidth(p.x) * 1.5;
-    float dO = sdBox(p, half, uRad);
+    float dO = sdBox(p, hs, uRad);
     vec2 sc = vec2(0., -uBar * .5), sh = uScr * .5;
     float dS = sdBox(p - sc, sh, max(uRad - uBez, .006));
-    float seam = mix(-half.y - .03, half.y + .03, uReveal);
+    float seam = mix(-hs.y - .03, hs.y + .03, uReveal);
     vec2 suv = (p - sc) / uScr + .5;
     vec3 a = texture2D(uA, (suv - .5) * uAspA + .5).rgb, b = texture2D(uB, (suv - .5) * uAspB + .5).rgb;
     vec3 scr = mix(vec3(.03, .032, .045), mix(a, b, uMix), uOn);
@@ -31,9 +31,9 @@ const face = /* glsl */ `
     float inS = 1. - smoothstep(-aa, aa, dS);
     vec4 solid = vec4(scr, inS);
     if (uKind > .5 && uKind < 1.5) {
-      float top = half.y - uBez - uBar * .5;
+      float top = hs.y - uBez - uBar * .5;
       float dots = 0.;
-      for (int i = 0; i < 3; i++) dots += 1. - smoothstep(.009, .009 + aa, length(p - vec2(-half.x + .045 + float(i) * .032, top)));
+      for (int i = 0; i < 3; i++) dots += 1. - smoothstep(.009, .009 + aa, length(p - vec2(-hs.x + .045 + float(i) * .032, top)));
       float pill = 1. - smoothstep(0., aa, sdBox(p - vec2(0., top), vec2(.26, .018), .018));
       vec3 bar = mix(vec3(.1, .104, .14), vec3(.16, .165, .21), pill);
       bar = mix(bar, vec3(1., .96, .9) * .45, clamp(dots, 0., 1.));
@@ -124,7 +124,7 @@ export class Device {
         fragmentShader: face,
       }),
     )
-    this.face.position.z = sp.depth / 2 + 0.002
+    this.face.position.z = sp.depth / 2 + 0.009
     this.face.renderOrder = 4
     this.group.add(this.face)
     if (kind !== 'card') {

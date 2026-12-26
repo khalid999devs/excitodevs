@@ -27,12 +27,24 @@ const Out = ({ href, children }: { href: string; children: ReactNode }) => (
   <a href={href} target="_blank" rel="noopener">{children}<span className="arrow" aria-hidden="true">↗</span></a>
 )
 
-// A heading whose words rise in one after another when its stop arrives.
+// A heading whose words rise in one after another when its stop arrives. Words between ~ marks are set in a quieter tone.
 const Words = ({ text }: { text: string }) => {
-  const words = text.split(' ')
-  return words.map((w, i) => (
+  let quiet = false
+  const words = text.split(' ').map(raw => {
+    let w = raw
+    if (w.startsWith('~')) {
+      quiet = true
+      w = w.slice(1)
+    }
+    const end = w.endsWith('~')
+    if (end) w = w.slice(0, -1)
+    const item = { w, dim: quiet }
+    if (end) quiet = false
+    return item
+  })
+  return words.map(({ w, dim }, i) => (
     <span key={i}>
-      <span className="w" style={{ '--i': i } as CSSProperties}><span>{w}{i === words.length - 1 && <Stop />}</span></span>
+      <span className={dim ? 'w dim' : 'w'} style={{ '--i': i } as CSSProperties}><span>{w}{i === words.length - 1 && <Stop />}</span></span>
       {i < words.length - 1 && ' '}
     </span>
   ))
@@ -100,7 +112,7 @@ export default function Page() {
         <Part id="idea" len={230} label="idea-t">
           <div className="copy">
             <Kicker id="idea" />
-            <h2 id="idea-t"><Words text="Every product begins as an idea" /></h2>
+            <h2 id="idea-t"><Words text="~Every product~ begins as an idea" /></h2>
             <p className="lead">You bring the idea. We shape it, design every screen and build it, then we put it in the hands of real people.</p>
             <ul className="grid">
               <Beat title="Mobile apps">For iPhone and Android, fast and calm to use.</Beat>
@@ -112,11 +124,11 @@ export default function Page() {
         </Part>
 
         <div id="work">
-          <Part id="focusbond" len={260} steps={4} label="fb" className="product">
+          <Part id="focusbond" len={260} steps={4} label="fb" className="product r">
             <div className="copy">
               <Kicker id="focusbond">Work</Kicker>
               <img className="logo" src="/img/focusbond-logo.svg" width={171} height={30} alt="FocusBond" loading="lazy" />
-              <h2 id="fb"><Words text="Focus with friends, from anywhere" /></h2>
+              <h2 id="fb"><Words text="Focus with friends, ~from anywhere~" /></h2>
               <p className="lead">A room where friends focus together for one hour. A browser extension keeps distracting sites closed. It works in the browser on phone and computer.</p>
               <Tags items={['Web app', 'Browser extension', 'Phone and computer']} />
               <p className="links"><Out href="https://focusbond.online">focusbond.online</Out></p>
@@ -131,7 +143,7 @@ export default function Page() {
             <div className="copy">
               <Kicker id="piccove">Work</Kicker>
               <img className="logo" src="/img/piccove-wordmark.svg" width={130} height={38} alt="Piccove" loading="lazy" />
-              <h2 id="pc"><Words text="Lost in a sea of photos? Found in one go" /></h2>
+              <h2 id="pc"><Words text="~Lost in a sea of photos?~ Found in one go" /></h2>
               <p className="lead">A camera and photo organizer. It sorts your photos into topics and finds any photo by the words in it. It works offline.</p>
               <Tags items={['Android', 'Works offline', 'Reads text on the phone']} />
               <p className="links">
@@ -148,7 +160,7 @@ export default function Page() {
             <div className="copy">
               <Kicker id="scamoffer">Work</Kicker>
               <span className="logo so"><img src="/img/scamoffer-icon.svg" width={30} height={30} alt="" loading="lazy" /><b>ScamOffer</b></span>
-              <h2 id="so"><Words text="Real or fake? Check before you pay" /></h2>
+              <h2 id="so"><Words text="~Real or fake?~ Check before you pay" /></h2>
               <p className="lead">Paste a job or earning offer, or upload a screenshot. ScamOffer shows the risk, the evidence and what to do next. It is free, needs no account and stores nothing you paste.</p>
               <Tags items={['Web platform', 'AI analysis', 'English, Bangla, Banglish and Hindi']} />
               <p className="links"><Out href="https://scamoffer.com">scamoffer.com</Out></p>
@@ -162,7 +174,7 @@ export default function Page() {
         <Part id="ai" len={260} steps={3} label="ai-t">
           <div className="copy">
             <Kicker id="ai" />
-            <h2 id="ai-t"><Words text="AI where it really helps" /></h2>
+            <h2 id="ai-t"><Words text="~AI where it~ really helps" /></h2>
             <p className="lead">We use AI to do real work, and we make it show its proof.</p>
             <ol className="beats">
               <Beat title={<>TieProof <em>Co-founded</em></>}>
@@ -175,10 +187,10 @@ export default function Page() {
           </div>
         </Part>
 
-        <Part id="think" len={230} steps={3} label="think-t">
+        <Part id="think" len={230} steps={3} label="think-t" className="c">
           <div className="copy">
             <Kicker id="think" />
-            <h2 id="think-t"><Words text="How we think" /></h2>
+            <h2 id="think-t"><Words text="~How we~ think" /></h2>
             <p className="lead">Three ideas guide every product we make.</p>
             <ol className="beats">
               <Beat title="Start with one person">We build for the person who will use it and the one problem it solves.</Beat>
@@ -188,10 +200,10 @@ export default function Page() {
           </div>
         </Part>
 
-        <Part id="process" len={250} steps={4} label="process-t">
+        <Part id="process" len={250} steps={4} label="process-t" className="tl">
           <div className="copy">
             <Kicker id="process" />
-            <h2 id="process-t"><Words text="How we work" /></h2>
+            <h2 id="process-t"><Words text="~How we~ work" /></h2>
             <p className="lead">Four steps from your idea to a product people use.</p>
             <ol className="beats steps">
               <Beat title="Idea">We listen first and find the one thing that matters most.</Beat>
@@ -202,10 +214,10 @@ export default function Page() {
           </div>
         </Part>
 
-        <Part id="next" len={210} label="next-t">
+        <Part id="next" len={210} label="next-t" className="r">
           <div className="copy">
             <Kicker id="next" />
-            <h2 id="next-t"><Words text="Software that remembers for you" /></h2>
+            <h2 id="next-t"><Words text="~Software that~ remembers for you" /></h2>
             <p className="lead">We think the next good software will remember what matters, act at the right moment and always show you why.</p>
             <div className="soon">
               <p className="name">Remme <em>In design now</em></p>
@@ -227,7 +239,7 @@ export default function Page() {
         <Part id="contact" len={130} label="contact-t" className="end">
           <div className="copy">
             <Kicker id="contact" />
-            <h2 id="contact-t"><Words text="Let's build your next step" /></h2>
+            <h2 id="contact-t"><Words text="~Let's build~ your next step" /></h2>
             <p className="lead">Tell us what you want to build next, an app, a web platform or AI for your team.</p>
             <p className="actions">
               <a className="button" href={`mailto:${MAIL}`}>Write to us</a>
