@@ -27,7 +27,7 @@ for (const [w, h, mobile] of [[1440, 900, false], [390, 844, true]]) {
   const r = await p.evaluate(() => new Promise(done => {
     const total = document.documentElement.scrollHeight - innerHeight
     let y = 0, last = performance.now(), worst = 0
-    const tick = now => { worst = Math.max(worst, now - last); last = now; y += innerHeight * 0.02; scrollTo(0, Math.min(total, y)); if (y < total) requestAnimationFrame(tick); else done({ total, worst: Math.round(worst) }) }
+    const tick = now => { worst = Math.max(worst, now - last); last = now; y += innerHeight * 0.02; scrollTo({ top: Math.min(total, y), behavior: 'instant' }); if (y < total) requestAnimationFrame(tick); else done({ total, worst: Math.round(worst) }) }
     requestAnimationFrame(tick)
   }))
   const lands = []

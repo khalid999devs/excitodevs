@@ -21,9 +21,6 @@ export class Stage {
   private last = 0
   private awakeUntil = 0
   private hidden = false
-  private slow = 0
-  private frames = 0
-  private dead = false
 
   constructor(public canvas: HTMLCanvasElement, private tick: Tick) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance', stencil: false })
@@ -32,13 +29,21 @@ export class Stage {
     const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8
     this.low = coarse() && (mem <= 4 || (navigator.hardwareConcurrency ?? 8) <= 4)
     this.maxDpr = coarse() ? (this.low ? 1.25 : 1.6) : 2
-    this.dpr = Math.min(devicePixelRatio || 1, this.maxDpr)
     this.resize()
+  }
+
+  // The pixel ratio is chosen once for each window size and never lowered while the page runs.
+  // A browser that caps its frame rate (Chrome's energy saver runs at 30 fps) is not a slow device,
+  // and changing the size live clears the canvas for a frame and makes everything soft.
+  private ratio() {
+    const budget = coarse() ? 3.2e6 : 8.4e6
+    return Math.max(1, Math.min(devicePixelRatio || 1, this.maxDpr, Math.sqrt(budget / (this.w * this.h))))
   }
 
   resize() {
     this.w = Math.max(1, this.canvas.clientWidth)
     this.h = Math.max(1, this.canvas.clientHeight)
+    this.dpr = this.ratio()
     this.renderer.setPixelRatio(this.dpr)
     this.renderer.setSize(this.w, this.h, false)
     this.camera.aspect = this.w / this.h
@@ -55,12 +60,12 @@ export class Stage {
     this.focal = this.h / 2 / Math.tan(THREE.MathUtils.degToRad(c.fov) / 2)
   }
 
-  ndc(px: number, py: number, out = new THREE.Vector2()) {
-    return out.set((px / this.w) * 2 - 1, 1 - (py / this.h) * 2)
+  ndc(px: number, py: number) {
+    return new THREE.Vector2((px / this.w) * 2 - 1, 1 - (py / this.h) * 2)
   }
 
-  px(ndc: THREE.Vector2, out = new THREE.Vector2()) {
-    return out.set(((ndc.x + 1) / 2) * this.w, ((1 - ndc.y) / 2) * this.h)
+  px(ndc: THREE.Vector2) {
+    return new THREE.Vector2(((ndc.x + 1) / 2) * this.w, ((1 - ndc.y) / 2) * this.h)
   }
 
   // A point in camera space at distance d that lands on the given ndc.
@@ -79,7 +84,6 @@ export class Stage {
   }
 
   wake(ms = 1200) {
-    if (this.dead) return
     this.awakeUntil = Math.max(this.awakeUntil, performance.now() + ms)
     if (!this.raf && !this.hidden) this.raf = requestAnimationFrame(this.loop)
   }
@@ -102,32 +106,18 @@ export class Stage {
     this.last = now
     const busy = this.tick(now / 1000, dt)
     this.renderer.render(this.scene, this.camera)
-    this.adapt(dt)
     if (busy || now < this.awakeUntil) this.raf = requestAnimationFrame(this.loop)
     else this.last = 0
   }
 
-  // Weaker devices get a lower pixel ratio after a short measurement, never a different story.
-  private adapt(dt: number) {
-    if (this.frames++ < 30 || this.dpr <= 1) return
-    this.slow = this.slow * 0.95 + (dt > 1 / 45 ? 1 : 0) * 0.05
-    if (this.slow > 0.6) {
-      this.dpr = Math.max(1, this.dpr - 0.25)
-      this.slow = 0
-      this.frames = 0
-      this.resize()
-    }
+  // Draws at once, in the same task as a resize, so the cleared canvas is never shown.
+  drawNow() {
+    this.tick(performance.now() / 1000, 0)
+    this.renderer.render(this.scene, this.camera)
   }
 
   dispose() {
-    this.dead = true
     cancelAnimationFrame(this.raf)
-    this.raf = 0
-    this.scene.traverse(o => {
-      const m = o as THREE.Mesh
-      m.geometry?.dispose()
-      ;(m.material as THREE.Material | undefined)?.dispose?.()
-    })
     this.renderer.dispose()
   }
 }

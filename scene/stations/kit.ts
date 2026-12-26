@@ -5,6 +5,7 @@ const cache = new Map<string, THREE.Texture>()
 let onLoad = () => {}
 let aniso = 4
 let gl: THREE.WebGLRenderer | null = null
+const queue: THREE.Texture[] = []
 
 export function setup(renderer: THREE.WebGLRenderer, wake: () => void) {
   gl = renderer
@@ -12,40 +13,36 @@ export function setup(renderer: THREE.WebGLRenderer, wake: () => void) {
   aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy())
 }
 
+// Pictures go to the GPU one per frame, already decoded, while their place is still a few stops away.
+// If a place comes into view first, the renderer uploads it as it always did.
+export function uploadNext() {
+  const t = queue.shift()
+  if (t && gl) gl.initTexture(t)
+}
+
 export const blank = new THREE.DataTexture(new Uint8Array([9, 9, 13, 255]), 1, 1)
 blank.needsUpdate = true
 
-// A picture is decoded away from the main thread, then sent to the GPU at once,
-// so the frame where it first appears never has to wait for it.
 export function tex(url: string) {
-  const had = cache.get(url)
-  if (had) return had
-  const t = new THREE.Texture()
-  t.colorSpace = THREE.NoColorSpace
-  t.anisotropy = aniso
-  cache.set(url, t)
-  const img = new Image()
-  img.decoding = 'async'
-  let done = false
-  const ready = () => {
-    if (done || !img.naturalWidth) return
-    done = true
-    t.image = img
-    t.needsUpdate = true
-    gl?.initTexture(t)
-    onLoad()
+  let t = cache.get(url)
+  if (!t) {
+    t = new THREE.TextureLoader().load(url, done => {
+      const img = done.image as HTMLImageElement
+      const ready = () => {
+        queue.push(done)
+        onLoad()
+      }
+      if (img?.decode) img.decode().then(ready, ready)
+      else ready()
+    })
+    t.colorSpace = THREE.NoColorSpace
+    t.anisotropy = aniso
+    cache.set(url, t)
   }
-  img.onload = () => img.decode().then(ready, ready)
-  img.src = url
   return t
 }
 
-// Every picture the journey uses, fetched while nothing else is happening.
-export function prefetch(urls: string[]) {
-  for (const u of urls) tex(u)
-}
-
-// Drawn once and kept, like the pictures, so a layout change never makes a second copy.
+// Drawn once and kept like the pictures, so a layout change never makes a second copy.
 export function canvas(key: string, w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) {
   const had = cache.get(key)
   if (had) return had
@@ -59,6 +56,8 @@ export function canvas(key: string, w: number, h: number, draw: (c: CanvasRender
   cache.set(key, t)
   return t
 }
+
+export const font = () => getComputedStyle(document.body).fontFamily
 
 export function rng(seed: number) {
   return () => {
@@ -89,6 +88,11 @@ export function glow(color: THREE.ColorRepresentation, strength = 1) {
 }
 
 export const uni = (m: THREE.Object3D) => ((m as THREE.Mesh).material as THREE.ShaderMaterial).uniforms
+
+// Fades a station in from the far night and keeps it from popping when it is very close.
+export function haze(distance: number) {
+  return (1 - THREE.MathUtils.smoothstep(distance, 46, 78)) * THREE.MathUtils.smoothstep(distance, 1.5, 5)
+}
 
 // A flat picture with its own transparency, for drawings made on a canvas.
 export function plate(map: THREE.Texture, w: number, h: number) {

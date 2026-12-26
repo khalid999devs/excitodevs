@@ -21,14 +21,14 @@ const bump = (f: number, i: number, last: boolean) => smooth(i - 0.15, i + 0.12,
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 // Everything turns a little towards the pointer, as if it noticed you.
-function lean(g: THREE.Object3D, c: Ctx, k = 1, yaw = 0) {
+function lean(g: THREE.Object3D, c: Ctx, k = 1, base = new THREE.Euler()) {
   const on = c.pointer.x < 5 && !c.calm
-  const tx = yaw + (on ? c.pointer.x * 0.16 * k : Math.sin(c.t * 0.21) * 0.025 * k)
-  const ty = on ? -c.pointer.y * 0.1 * k : Math.sin(c.t * 0.17) * 0.015 * k
+  const tx = base.y + (on ? c.pointer.x * 0.16 * k : Math.sin(c.t * 0.21) * 0.025 * k)
+  const ty = base.x + (on ? -c.pointer.y * 0.1 * k : Math.sin(c.t * 0.17) * 0.015 * k)
   const a = Math.min(1, c.dt * 3.2)
   g.rotation.y += (tx - g.rotation.y) * a
   g.rotation.x += (ty - g.rotation.x) * a
-  g.rotation.z = 0
+  g.rotation.z = base.z
 }
 
 function sized(d: Device, height: number, at: V3, rot: V3 = [0, 0, 0]) {
@@ -67,7 +67,7 @@ function idea(wide: boolean): Station {
       browser.set({ draw: smooth(0.05, 0.36, u), reveal: smooth(0.5, 0.8, u), sheen: lerp(-1.6, 1.8, smooth(0.84, 1, u)), alpha: c.vis, fog: 1 - c.vis })
       phone.set({ draw: smooth(0.12, 0.42, u), reveal: smooth(0.58, 0.9, u), sheen: lerp(-1.2, 1.6, smooth(0.9, 1, u)), alpha: c.vis, fog: 1 - c.vis })
       uni(back).uA.value = 0.16 * c.vis * (0.4 + 0.6 * smooth(0.5, 0.9, u))
-      lean(holder, c, 1, wide ? -0.12 : 0)
+      lean(holder, c, 1, new THREE.Euler(0, wide ? -0.12 : 0, 0))
     },
   }
 }
@@ -127,7 +127,7 @@ function focusbond(wide: boolean, low: boolean): Station {
         d.set({ alpha: k > 0.004 ? c.vis : 0, fog: (1 - c.vis) + 0.12 * k * (s.at[2] < 0 ? 1 : 0) })
       })
       uni(back).uA.value = 0.3 * c.vis
-      lean(holder, c, 1, (wide ? 0.16 : 0) + spin)
+      lean(holder, c, 1, new THREE.Euler(0, (wide ? 0.16 : 0) + spin, 0))
       if (low) holder.rotation.x = 0
     },
   }
@@ -164,7 +164,7 @@ function piccove(wide: boolean, low: boolean): Station {
       phone.show(0, smooth(0.9, 1, c.q))
       phone.set({ alpha: c.vis, fog: 1 - c.vis, sheen: lerp(-1.4, 1.8, smooth(0.78, 0.98, c.q)) })
       uni(back).uA.value = 0.26 * c.vis
-      lean(holder, c, 0.7, wide ? -0.1 : 0)
+      lean(holder, c, 0.7, new THREE.Euler(0, wide ? -0.1 : 0, 0))
     },
   }
 }
@@ -198,7 +198,7 @@ function scamoffer(wide: boolean): Station {
       browser.set({ alpha: c.vis, fog: 1 - c.vis, sheen: lerp(-1.6, 1.8, smooth(0.8, 1.2, f)) })
       phone.set({ alpha: c.vis, fog: 1 - c.vis, sheen: lerp(-1.4, 1.6, smooth(1.0, 1.4, f)) })
       uni(back).uA.value = c.vis * (0.16 + 0.1 * fwd)
-      lean(holder, c, 1, wide ? -0.1 : 0)
+      lean(holder, c, 1, new THREE.Euler(0, wide ? -0.1 : 0, 0))
     },
   }
 }
@@ -235,8 +235,7 @@ function think(wide: boolean): Station {
   const group = new THREE.Group()
   const holder = new THREE.Group()
   const at: V3[] = wide ? [[-0.64, 0.12, -0.3], [0, 0.37, -0.8], [0.64, 0.1, -0.3]] : [[-0.32, 0.06, 0], [0.02, 0.16, -0.3], [0.32, 0.04, 0]]
-  const points = at.map(v)
-  const stars = new Constellation(points, 0.05)
+  const stars = new Constellation(at.map(v), 0.05)
   const halos = at.map(p => light('#ffe9c9', 0.55, p, 0.2))
   const on = new THREE.Vector4()
   const look = new THREE.Vector3()
@@ -251,7 +250,7 @@ function think(wide: boolean): Station {
       on.set(bump(f, 0, false), bump(f, 1, false), bump(f, 2, true), 0)
       // the dot looks at the thought that is speaking
       look.set(0, 0, 0)
-      at.forEach((p, i) => look.addScaledVector(points[i], on.getComponent(i)))
+      at.forEach((p, i) => look.addScaledVector(v(p), on.getComponent(i)))
       look.applyMatrix4(holder.matrix)
       stars.update(c.t, c.dpr, c.focal, c.vis, on, clamp(c.arrive * 0.3 + c.q * 1.1), c.calm)
       halos.forEach((h, i) => {
@@ -347,7 +346,7 @@ function next(wide: boolean): Station {
         m.rotation.set(0, -p[0] * 0.6, p[0] * 0.05)
       })
       uni(back).uA.value = 0.2 * c.vis
-      lean(holder, c, 1, wide ? 0.14 : 0)
+      lean(holder, c, 1, new THREE.Euler(0, wide ? 0.14 : 0, 0))
     },
   }
 }

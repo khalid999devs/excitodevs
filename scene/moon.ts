@@ -85,7 +85,7 @@ export class Moon {
     mu.uPhase.value = this.phase.value
     mu.uDetail.value = this.detail
     ;(this.halo.material as THREE.ShaderMaterial).uniforms.uAlpha.value = (0.45 + 0.55 * this.phase.value) * Math.min(1.35, g)
-    s.px(ndc, this.px)
+    this.px.copy(s.px(ndc))
     return busy
   }
 }

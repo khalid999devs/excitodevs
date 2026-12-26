@@ -12,18 +12,22 @@ export async function start(canvas: HTMLCanvasElement, root: HTMLElement) {
   const stage = new Stage(canvas, (t, dt) => journey!.tick(t, dt))
   journey = new Journey(stage, root, calm)
   journey.measure(true)
+  // Every shader is compiled while the still picture is still showing, so no place stalls when it first appears.
+  await Promise.race([stage.renderer.compileAsync(stage.scene, stage.camera).catch(() => undefined), new Promise(r => setTimeout(r, 3000))])
+  journey.measure(true)
   if (process.env.NODE_ENV !== 'production') Object.assign(window, { __j: journey, __s: stage })
+  stage.drawNow()
   stage.wake(5200)
   requestAnimationFrame(() => requestAnimationFrame(() => html.classList.add('gl-live')))
 
   const interactive = (e: Event) => (e.target as Element | null)?.closest?.('a, button, input, .card')
   const move = (e: PointerEvent) => {
-    journey!.onPointer(e.clientX, e.clientY)
+    journey!.onPointer(e.clientX, e.clientY, e.pointerType)
     if (e.pointerType === 'mouse') journey!.hover(e.clientX, e.clientY)
   }
   const down = (e: PointerEvent) => {
     if (interactive(e)) return
-    journey!.onPointer(e.clientX, e.clientY)
+    journey!.onPointer(e.clientX, e.clientY, e.pointerType)
     journey!.onDown(e.clientX, e.clientY)
   }
   const out = (e: PointerEvent) => {
@@ -36,39 +40,27 @@ export async function start(canvas: HTMLCanvasElement, root: HTMLElement) {
     journey!.onScroll()
     stage.wake(1600)
   }
-  // Phones change their height while the address bar slides; only a real change of size rebuilds anything.
-  const touch = matchMedia('(pointer: coarse)').matches
   let w = innerWidth
   let h = innerHeight
-  let sizing = 0
   const resize = () => {
-    if (innerWidth === w && innerHeight === h) return
-    if (touch && innerWidth === w && Math.abs(innerHeight - h) < 160) return
-    if (sizing) return
-    sizing = requestAnimationFrame(() => {
-      sizing = 0
-      w = innerWidth
-      h = innerHeight
-      stage.resize()
-      journey!.measure()
-      stage.wake()
-    })
+    if (innerWidth === w && Math.abs(innerHeight - h) < 160) return
+    w = innerWidth
+    h = innerHeight
+    stage.resize()
+    journey!.measure()
+    stage.drawNow()
+    stage.wake()
   }
   const vis = () => stage.setHidden(document.hidden)
-  // If the GPU drops the page, the still picture shows until it comes back, then the 3D carries on.
   const lost = (e: Event) => {
     e.preventDefault()
     html.classList.remove('gl-live')
   }
+  // three.js rebuilds its own state when the GPU comes back. Then the 3D takes over from the still again.
   const restored = () => {
-    journey!.measure(true)
+    stage.drawNow()
     stage.wake(1200)
-    requestAnimationFrame(() => html.classList.add('gl-live'))
-  }
-  const follow = (e: MouseEvent) => {
-    const a = (e.target as Element | null)?.closest?.('a[href^="#"]')
-    const id = a?.getAttribute('href')?.slice(1)
-    if (id) journey!.prepare(id)
+    requestAnimationFrame(() => requestAnimationFrame(() => html.classList.add('gl-live')))
   }
 
   const pulse = window.setInterval(() => !document.hidden && stage.wake(380), 3700)
@@ -80,7 +72,6 @@ export async function start(canvas: HTMLCanvasElement, root: HTMLElement) {
   addEventListener('scroll', scroll, { passive: true })
   addEventListener('resize', resize)
   document.addEventListener('visibilitychange', vis)
-  document.addEventListener('click', follow, { capture: true, passive: true })
   canvas.addEventListener('webglcontextlost', lost)
   canvas.addEventListener('webglcontextrestored', restored)
 
@@ -93,10 +84,8 @@ export async function start(canvas: HTMLCanvasElement, root: HTMLElement) {
     removeEventListener('scroll', scroll)
     removeEventListener('resize', resize)
     document.removeEventListener('visibilitychange', vis)
-    document.removeEventListener('click', follow, { capture: true })
     canvas.removeEventListener('webglcontextlost', lost)
     canvas.removeEventListener('webglcontextrestored', restored)
-    cancelAnimationFrame(sizing)
     html.classList.remove('gl-live', 'over-dot')
     stage.dispose()
   }

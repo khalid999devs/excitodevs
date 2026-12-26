@@ -110,7 +110,7 @@ On a phone the scene sits on top and the words sit below.
 
 **A colour for each product.** Each stop adds its own colour to the night and to the light on the dot. It all comes from one shared light setup.
 
-**No waiting.** Shaders compile and product screens load while the page is idle. Pictures are decoded before they go to the GPU. So when a place comes into view, nothing has to wait. The page only draws when something moves. It stops in hidden tabs. Slower phones get fewer pixels but the same story.
+**No waiting.** Every shader is built while the still picture is showing, so no place stalls the first time it appears. Product screens load two stops ahead. Each picture is decoded first and then sent to the GPU one per frame. The sharpness is set once for your screen and never lowered while you watch. The page only draws when something moves and it stops in hidden tabs. Phones draw fewer pixels but tell the same story.
 
 **When things go wrong.** Without WebGL you see the still picture and the real screenshots. With reduced motion the scene stays calm. If the GPU drops the page, the still picture stays until it comes back. Every link and button works with the keyboard. Screen readers read the words and skip the 3D.
 
