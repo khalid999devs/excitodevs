@@ -1,0 +1,42 @@
+// Screenshots for checking the page.
+// node tools/shoot.mjs board
+// node tools/shoot.mjs page <name> [sizes] [waitMs] [scrollY,...]
+import { chromium } from 'playwright'
+import { mkdirSync } from 'node:fs'
+
+const BASE = 'http://127.0.0.1:4321'
+const [, , mode = 'page', name = 'top', sizes = '390x844,1440x900', wait = '2600', scrolls = '0'] = process.argv
+const out = `.shots/${mode === 'board' ? 'storyboard' : name}`
+mkdirSync(out, { recursive: true })
+const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] })
+const errors = []
+
+if (mode === 'board') {
+  const p = await browser.newPage({ viewport: { width: 2200, height: 1200 }, deviceScaleFactor: 1 })
+  await p.goto(`${BASE}/storyboard/`)
+  await p.waitForSelector('body[data-ready="1"]')
+  await p.waitForTimeout(600)
+  const parts = await p.$$('.part .frames')
+  for (let i = 0; i < parts.length; i++) await parts[i].screenshot({ path: `${out}/part-${i + 1}.png` })
+  console.log(`${parts.length} stills in ${out}`)
+} else {
+  for (const s of sizes.split(',')) {
+    const [w, h] = s.split('x').map(Number)
+    const mobile = w < 800
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile })
+    const p = await ctx.newPage()
+    p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`${s} ${m.type()}: ${m.text()}`) })
+    p.on('pageerror', e => errors.push(`${s} pageerror: ${e.message}`))
+    await p.goto(`${BASE}/${name === 'top' ? '' : name}`)
+    await p.waitForTimeout(Number(wait))
+    for (const y of scrolls.split(',')) {
+      const px = y.endsWith('vh') ? parseFloat(y) * h / 100 : Number(y)
+      await p.evaluate(v => window.scrollTo(0, v), px)
+      await p.waitForTimeout(px ? 1400 : 10)
+      await p.screenshot({ path: `${out}/${s}-${y}.png` })
+    }
+    await ctx.close()
+  }
+  console.log(errors.length ? errors.join('\n') : 'no console errors')
+}
+await browser.close()
