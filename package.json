@@ -4,18 +4,23 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --port 4321 --strictPort",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --port 4321 --strictPort"
+    "dev": "next dev --port 4321",
+    "build": "next build",
+    "start": "npx serve@latest out -l 4321"
   },
   "dependencies": {
     "gsap": "^3.15.1",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@types/three": "^0.188.0",
     "playwright": "^1.66.1",
-    "typescript": "^7.1.2",
-    "vite": "^8.4.6"
+    "typescript": "^7.1.2"
   }
 }

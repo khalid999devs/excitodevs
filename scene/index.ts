@@ -1,0 +1,76 @@
+import { Stage } from './stage'
+import { Journey } from './journey'
+
+const html = document.documentElement
+
+export async function start(canvas: HTMLCanvasElement, root: HTMLElement) {
+  const calm = html.classList.contains('calm')
+  const still = root.querySelector('.still')!
+  await Promise.all(still.getAnimations({ subtree: true }).map(a => a.finished.catch(() => undefined)))
+
+  let journey: Journey | undefined
+  const stage = new Stage(canvas, (t, dt) => journey!.tick(t, dt))
+  journey = new Journey(stage, root, calm)
+  journey.measure(true)
+  if (process.env.NODE_ENV !== 'production') Object.assign(window, { __j: journey, __s: stage })
+  stage.wake(5200)
+  requestAnimationFrame(() => requestAnimationFrame(() => html.classList.add('gl-live')))
+
+  const interactive = (e: Event) => (e.target as Element | null)?.closest?.('a, button, input, .card')
+  const move = (e: PointerEvent) => {
+    journey!.onPointer(e.clientX, e.clientY, e.pointerType)
+    if (e.pointerType === 'mouse') journey!.hover(e.clientX, e.clientY)
+  }
+  const down = (e: PointerEvent) => {
+    if (interactive(e)) return
+    journey!.onPointer(e.clientX, e.clientY, e.pointerType)
+    journey!.onDown(e.clientX, e.clientY)
+  }
+  const out = (e: PointerEvent) => {
+    if (!e.relatedTarget) journey!.onLeave()
+  }
+  const up = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse') journey!.onLeave()
+  }
+  const scroll = () => stage.wake(1600)
+  let w = innerWidth
+  let h = innerHeight
+  const resize = () => {
+    if (innerWidth === w && Math.abs(innerHeight - h) < 160) return
+    w = innerWidth
+    h = innerHeight
+    stage.resize()
+    journey!.measure()
+    stage.wake()
+  }
+  const vis = () => stage.setHidden(document.hidden)
+  const lost = (e: Event) => {
+    e.preventDefault()
+    html.classList.remove('gl-live')
+  }
+
+  const pulse = window.setInterval(() => !document.hidden && stage.wake(380), 3700)
+
+  addEventListener('pointermove', move, { passive: true })
+  addEventListener('pointerdown', down, { passive: true })
+  addEventListener('pointerup', up, { passive: true })
+  addEventListener('pointerout', out, { passive: true })
+  addEventListener('scroll', scroll, { passive: true })
+  addEventListener('resize', resize)
+  document.addEventListener('visibilitychange', vis)
+  canvas.addEventListener('webglcontextlost', lost)
+
+  return () => {
+    window.clearInterval(pulse)
+    removeEventListener('pointermove', move)
+    removeEventListener('pointerdown', down)
+    removeEventListener('pointerup', up)
+    removeEventListener('pointerout', out)
+    removeEventListener('scroll', scroll)
+    removeEventListener('resize', resize)
+    document.removeEventListener('visibilitychange', vis)
+    canvas.removeEventListener('webglcontextlost', lost)
+    html.classList.remove('gl-live', 'over-dot')
+    stage.dispose()
+  }
+}

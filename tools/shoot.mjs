@@ -2,9 +2,11 @@
 // node tools/shoot.mjs board
 // node tools/shoot.mjs page <name> [sizes] [waitMs] [scrollY,...]
 import { chromium } from 'playwright'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync, existsSync } from 'node:fs'
+import { extname, join } from 'node:path'
 
-const BASE = 'http://127.0.0.1:4321'
+const BASE = 'http://localhost:4321'
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' }
 const [, , mode = 'page', name = 'top', sizes = '390x844,1440x900', wait = '2600', scrolls = '0'] = process.argv
 const out = `.shots/${mode === 'board' ? 'storyboard' : name}`
 mkdirSync(out, { recursive: true })
@@ -13,7 +15,12 @@ const errors = []
 
 if (mode === 'board') {
   const p = await browser.newPage({ viewport: { width: 2200, height: 1200 }, deviceScaleFactor: 1 })
-  await p.goto(`${BASE}/storyboard/`)
+  await p.route('http://board.local/**', r => {
+    let f = join(process.cwd(), decodeURIComponent(new URL(r.request().url()).pathname))
+    if (f.endsWith('/')) f += 'index.html'
+    return existsSync(f) ? r.fulfill({ body: readFileSync(f), contentType: types[extname(f)] ?? 'application/octet-stream' }) : r.fulfill({ status: 404 })
+  })
+  await p.goto('http://board.local/storyboard/')
   await p.waitForSelector('body[data-ready="1"]')
   await p.waitForTimeout(600)
   const parts = await p.$$('.part .frames')
